@@ -64,7 +64,7 @@ export default function Step1Page() {
       if (!profile) {
         const { error: profileErr } = await supabase.from("profiles").upsert({
           id: user.id,
-          full_name: user.user_metadata?.full_name || "Applicant",
+          full_name: (user as any).user_metadata?.full_name || "Applicant",
           email: user.email || "",
           role: "External",
         });
