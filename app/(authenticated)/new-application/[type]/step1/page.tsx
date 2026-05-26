@@ -54,6 +54,25 @@ export default function Step1Page() {
     try {
       if (!user) throw new Error("User not authenticated");
 
+      // Workaround for missing profiles (e.g. test accounts created before the DB trigger)
+      const { data: profile, error: selectErr } = await supabase
+        .from("profiles")
+        .select("id")
+        .eq("id", user.id)
+        .maybeSingle();
+
+      if (!profile) {
+        const { error: profileErr } = await supabase.from("profiles").upsert({
+          id: user.id,
+          full_name: user.user_metadata?.full_name || "Applicant",
+          email: user.email || "",
+          role: "External",
+        });
+        if (profileErr) {
+          throw new Error(`Failed to create missing profile: ${profileErr.message} (Select error: ${selectErr?.message || 'none'})`);
+        }
+      }
+
       let data, error;
 
       if (formState.applicationId) {
