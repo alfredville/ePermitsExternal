@@ -11,6 +11,7 @@ import {
   Info,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase-server";
+import AuthButtons from "@/components/auth/AuthButtons";
 
 const features = [
   {
@@ -111,22 +112,7 @@ export default async function ePermitsPage() {
           </nav>
 
           {/* Auth buttons */}
-          <div className="flex items-center gap-4 ml-auto">
-            <Link
-              href="/login"
-              id="epermits-nav-login"
-              className="px-6 py-2.5 text-sm font-semibold text-[#1A3A8F] border-2 border-[#1A3A8F] rounded-xl hover:bg-[#EFF6FF] transition-colors"
-            >
-              Login
-            </Link>
-            <Link
-              href="/login?tab=register"
-              id="epermits-nav-register"
-              className="px-6 py-2.5 text-sm font-semibold text-white bg-[#1A3A8F] rounded-xl hover:bg-[#0F2461] transition-colors shadow-md"
-            >
-              Register
-            </Link>
-          </div>
+          <AuthButtons className="ml-auto" variant="rounded" />
         </div>
       </header>
 

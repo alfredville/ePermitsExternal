@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { X, Search, MapPin } from "lucide-react";
+import AuthModal from "@/components/auth/AuthModal";
 
 /* ─── Service definitions ─── */
 const services = [
@@ -156,6 +157,7 @@ function ServicesModal({ onClose }: { onClose: () => void }) {
 /* ─── Landing Page ─── */
 export default function HomePage() {
   const [showServices, setShowServices] = useState(false);
+  const [authModalTab, setAuthModalTab] = useState<"login" | "register" | null>(null);
 
   return (
     <div className="min-h-screen flex flex-col overflow-x-hidden" style={{ fontFamily: "'Inter', sans-serif" }}>
@@ -214,20 +216,20 @@ export default function HomePage() {
 
           {/* Auth buttons */}
           <div className="flex items-center gap-3 ml-auto">
-            <Link
-              href="/login"
+            <button
+              onClick={() => setAuthModalTab("login")}
               id="nav-login"
               className="px-5 py-2 text-sm font-semibold text-[#1A3A8F] border-2 border-[#1A3A8F] rounded-lg hover:bg-[#EFF6FF] transition-colors"
             >
               Login
-            </Link>
-            <Link
-              href="/login?tab=register"
+            </button>
+            <button
+              onClick={() => setAuthModalTab("register")}
               id="nav-register"
               className="px-5 py-2 text-sm font-semibold text-white bg-[#1A3A8F] rounded-lg hover:bg-[#0F2461] transition-colors shadow-sm"
             >
               Register
-            </Link>
+            </button>
           </div>
         </div>
       </header>
@@ -285,6 +287,14 @@ export default function HomePage() {
 
       {/* ── SERVICES MODAL ── */}
       {showServices && <ServicesModal onClose={() => setShowServices(false)} />}
+
+      {/* ── AUTH MODAL ── */}
+      {authModalTab && (
+        <AuthModal
+          onClose={() => setAuthModalTab(null)}
+          initialTab={authModalTab}
+        />
+      )}
     </div>
   );
 }
