@@ -164,7 +164,7 @@ export default function HomePage() {
 
       {/* ── NAVBAR ── */}
       <header className="sticky top-0 z-40 bg-white border-b border-gray-100 shadow-sm">
-        <div className="max-w-[1400px] mx-auto px-6 lg:px-12 h-[72px] flex items-center gap-4">
+        <div className="w-full mx-auto px-4 lg:px-8 h-[72px] flex items-center gap-4">
 
           {/* Logo */}
           <Link href="/home" id="nav-logo" className="flex items-center gap-3 flex-shrink-0">

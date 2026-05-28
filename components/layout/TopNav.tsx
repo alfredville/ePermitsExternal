@@ -13,7 +13,7 @@ interface TopNavProps {
 
 export function TopNav({ userName = "Applicant", userRole = "Applicant", unreadCount = 0 }: TopNavProps) {
   return (
-    <header className="fixed top-0 left-0 right-0 lg:left-[300px] h-18 bg-white border-b border-gray-200 z-20 flex items-center px-8 shadow-sm" style={{ height: "70px" }}>
+    <header className="fixed top-0 left-0 right-0 lg:left-[300px] h-18 bg-white border-b border-gray-200 z-20 flex items-center px-4 lg:px-8 shadow-sm" style={{ height: "70px" }}>
       {/* Brand */}
       <div className="flex items-center gap-3 flex-1">
         <div className="lg:hidden w-12" />

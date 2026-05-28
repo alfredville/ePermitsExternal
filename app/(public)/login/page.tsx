@@ -16,7 +16,7 @@ export default function LoginPage() {
 
       {/* Header */}
       <header className="bg-white border-b border-gray-100 shadow-sm">
-        <div className="max-w-7xl mx-auto px-8 h-20 flex items-center gap-3">
+        <div className="w-full mx-auto px-4 lg:px-8 h-20 flex items-center gap-3">
           <Link href="/home" className="flex items-center gap-4">
             <div className="w-12 h-12 relative flex-shrink-0">
               <Image src="/dhsud-logo.png" alt="DHSUD Logo" fill className="object-contain" />

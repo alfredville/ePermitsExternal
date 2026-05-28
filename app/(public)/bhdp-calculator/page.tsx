@@ -219,7 +219,7 @@ export default function BHDPCalculatorPage() {
   return (
     <div className="min-h-screen flex flex-col bg-[#F4F7FB]">
       {/* ── HEADER ── */}
-      <header className="bg-[#0F2461] py-4 px-6 lg:px-12">
+      <header className="bg-[#0F2461] py-4 px-4 lg:px-8">
         <h1 className="text-white font-bold text-lg lg:text-xl leading-tight">
           BHDP Compliance Calculator{" "}
           <span className="font-normal text-blue-200 text-sm lg:text-base">

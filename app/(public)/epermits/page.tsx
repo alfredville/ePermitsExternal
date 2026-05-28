@@ -50,7 +50,7 @@ export default async function ePermitsPage() {
     <div className="min-h-screen flex flex-col bg-white overflow-x-hidden">
       {/* ── TOP NAV ── */}
       <header className="sticky top-0 z-50 bg-white border-b border-gray-100 shadow-sm">
-        <div className="max-w-[1600px] mx-auto px-8 xl:px-16 h-20 flex items-center gap-6">
+        <div className="w-full mx-auto px-4 lg:px-8 h-20 flex items-center gap-6">
           {/* Logo */}
           <Link href="/home" id="epermits-nav-logo" className="flex items-center gap-4 flex-shrink-0">
             <div className="w-14 h-14 relative flex-shrink-0">
