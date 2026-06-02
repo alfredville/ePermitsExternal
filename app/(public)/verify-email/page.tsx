@@ -96,10 +96,10 @@ function VerifyEmailContent() {
               <h2 className="text-2xl font-extrabold text-gray-900 mb-2">Verification Failed</h2>
               <p className="text-gray-500 text-sm mb-8">{message}</p>
               <Link
-                href="/login"
+                href="/home"
                 className="inline-block w-full py-3 px-4 rounded-xl border-2 border-[#1A3A8F] text-[#1A3A8F] font-semibold text-sm hover:bg-[#1A3A8F] hover:text-white transition-colors text-center"
               >
-                Back to Login
+                Back to Home
               </Link>
             </>
           )}
