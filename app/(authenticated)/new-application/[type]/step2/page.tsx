@@ -256,7 +256,7 @@ export default function Step2Page() {
                         </button>
                         {row.fileName && (
                           <button
-                            onClick={() => window.open(`https://zerobacklogdbserver.tail2ad1a8.ts.net:8443/requirement/download/${encodeURIComponent(row.filePath || row.fileName)}`, "_blank")}
+                            onClick={() => window.open(`https://zerobacklogdbserver.tail2ad1a8.ts.net:8443/requirement/download/${encodeURIComponent(row.filePath || row.fileName || "")}`, "_blank")}
                             className="text-xs text-[#1A3A8F] underline hover:text-blue-700 truncate max-w-32"
                           >
                             {row.fileName}
