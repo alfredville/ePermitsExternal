@@ -33,7 +33,8 @@ function AuthContent({ onClose, initialTab = "login" }: AuthModalProps) {
 
   // URL-driven banners
   const verified = searchParams.get("verified") === "1";
-  const urlError = searchParams.get("error");
+  const urlErrorRaw = searchParams.get("error");
+  const urlError = urlErrorRaw ? decodeURIComponent(urlErrorRaw).replace(/[<>]/g, "").slice(0, 500) : null;
 
   useEffect(() => {
     if (verified) {
@@ -220,7 +221,7 @@ function AuthContent({ onClose, initialTab = "login" }: AuthModalProps) {
         <div className="flex items-center gap-3 px-6 py-3 bg-red-50 border-b border-red-100">
           <AlertCircle className="w-5 h-5 text-red-500 flex-shrink-0" />
           <p className="text-sm font-medium text-red-700">
-            {decodeURIComponent(urlError)}
+            {urlError}
           </p>
         </div>
       )}

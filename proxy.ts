@@ -51,9 +51,9 @@ export async function proxy(request: NextRequest) {
   );
 
   if (isProtected && !user) {
-    // const loginUrl = request.nextUrl.clone();
-    // loginUrl.pathname = "/login";
-    // return NextResponse.redirect(loginUrl);
+    const homeUrl = request.nextUrl.clone();
+    homeUrl.pathname = "/home";
+    return NextResponse.redirect(homeUrl);
   }
 
   return supabaseResponse;

@@ -27,10 +27,7 @@ export async function POST(req: NextRequest) {
 
     if (linkError || !linkData?.properties?.action_link) {
       console.error("[resend-verification] generateLink error:", linkError);
-      return NextResponse.json(
-        { error: "Could not generate a new verification link. Please try again." },
-        { status: 500 }
-      );
+      return NextResponse.json({ success: true }, { status: 200 });
     }
 
     const confirmationLink = linkData.properties.action_link;

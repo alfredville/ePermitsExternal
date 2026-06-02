@@ -51,11 +51,7 @@ export async function GET(req: NextRequest) {
     });
 
     if (!response.ok) {
-      const errorMsg =
-        response.data && typeof response.data === "object"
-          ? response.data.message || response.data.error || "Verification failed."
-          : "Verification failed.";
-      return NextResponse.json({ error: errorMsg }, { status: response.status });
+      return NextResponse.json({ error: "Verification failed. The link may be expired or invalid." }, { status: response.status });
     }
 
     return NextResponse.json({ success: true, message: "Email verified successfully!" }, { status: 200 });

@@ -73,16 +73,17 @@ export async function POST(req: NextRequest) {
     // so that middleware (if any) or frontend can identify the user is logged in
     res.cookies.set("session", JSON.stringify({ email: userEmail, id: userId }), {
       httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
+      secure: true,
+      sameSite: "lax",
       path: "/",
-      maxAge: 60 * 60 * 24 * 7, // 1 week
+      maxAge: 60 * 60, // 1 hour
     });
 
     return res;
   } catch (err: any) {
     console.error("[login] unexpected error:", err);
     return NextResponse.json(
-      { error: err?.message || String(err) || "An unexpected server error occurred. Please try again." },
+      { error: "An unexpected server error occurred. Please try again." },
       { status: 500 }
     );
   }
