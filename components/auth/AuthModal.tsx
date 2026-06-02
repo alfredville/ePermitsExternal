@@ -131,8 +131,11 @@ function AuthContent({ onClose, initialTab = "login" }: AuthModalProps) {
         setToken(accessToken);
       }
       const userData = json.user || json;
-      if (userData?.id || userData?.email) {
-        setStoredUser({ id: userData.id, email: userData.email || loginEmail });
+      const userId = userData?.id || userData?.userId || userData?.user?.id || userData?.user?.userId;
+      const userEmail = userData?.email || userData?.user?.email || loginEmail;
+      const userFullName = userData?.full_name || userData?.fullName || userData?.name || userData?.user?.full_name || userData?.user?.fullName || userData?.user?.name;
+      if (userId || userEmail) {
+        setStoredUser({ id: userId, email: userEmail, full_name: userFullName });
       }
       showToast("success", "Welcome back!", "Redirecting to your dashboard...");
       router.push("/dashboard");

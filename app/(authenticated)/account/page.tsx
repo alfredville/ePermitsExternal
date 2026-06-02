@@ -2,41 +2,15 @@
 
 export const dynamic = 'force-dynamic';
 
-import { useState } from "react";
-import { User, Mail, Shield, Save } from "lucide-react";
+import { User, Mail, Shield } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 
-import { useToast } from "@/components/ui/ToastProvider";
 import { usePageTitle } from "@/context/PageTitleContext";
-import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
-import { apiFetch } from "@/lib/apiClient";
 
 export default function AccountPage() {
   usePageTitle("MY ACCOUNT");
-  const { profile, user, updateProfile } = useAuth();
-  const { showToast } = useToast();
-  const [saving, setSaving] = useState(false);
-  const [fullName, setFullName] = useState(profile?.full_name ?? "");
-
-  const handleSave = async () => {
-    if (!user) return;
-    setSaving(true);
-    try {
-      const res = await apiFetch(`/profile`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ full_name: fullName }),
-      });
-      if (!res.ok) throw new Error("Failed to update profile");
-      updateProfile({ full_name: fullName });
-      showToast("success", "Profile updated!");
-    } catch (err: any) {
-      showToast("error", "Save Failed", err.message);
-    } finally {
-      setSaving(false);
-    }
-  };
+  const { profile, user } = useAuth();
 
   return (
     <div className="px-6 py-6 w-full space-y-6">
@@ -55,7 +29,7 @@ export default function AccountPage() {
               </div>
               <div>
                 <p className="text-2xl font-extrabold text-gray-900">{profile?.full_name || "User"}</p>
-                <p className="text-sm text-gray-500 mt-1">{user?.email}</p>
+                <p className="text-sm text-gray-500 mt-1">{profile?.email || user?.email}</p>
                 <span className="inline-block mt-3 text-xs bg-blue-50 text-[#1A3A8F] font-semibold px-4 py-1.5 rounded-full capitalize">
                   {profile?.role || "Applicant"}
                 </span>
@@ -84,26 +58,13 @@ export default function AccountPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-6 md:col-span-2">
                   <Input
-                    label="Full Name"
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                    icon={<User className="w-4 h-4" />}
-                    id="account-fullname"
-                  />
-                  <Input
                     label="Email Address"
-                    value={user?.email || ""}
+                    value={profile?.email || user?.email || ""}
                     disabled
                     icon={<Mail className="w-4 h-4" />}
                     id="account-email"
                   />
                 </div>
-              </div>
-              <div className="pt-4 border-t border-gray-100 flex justify-end">
-                <Button onClick={handleSave} loading={saving} size="lg" id="save-profile-btn" className="w-full sm:w-auto px-10">
-                  <Save className="w-4 h-4 mr-2" />
-                  Save Changes
-                </Button>
               </div>
             </div>
           </div>

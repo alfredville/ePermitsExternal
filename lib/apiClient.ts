@@ -15,7 +15,7 @@ export function clearToken() {
   localStorage.removeItem(TOKEN_KEY);
 }
 
-export function getStoredUser(): { id: string; email?: string } | null {
+export function getStoredUser(): { id: string; email?: string; full_name?: string } | null {
   if (typeof window === "undefined") return null;
   try {
     const raw = localStorage.getItem(USER_KEY);
@@ -25,7 +25,7 @@ export function getStoredUser(): { id: string; email?: string } | null {
   }
 }
 
-export function setStoredUser(user: { id: string; email?: string }) {
+export function setStoredUser(user: { id: string; email?: string; full_name?: string }) {
   localStorage.setItem(USER_KEY, JSON.stringify(user));
 }
 

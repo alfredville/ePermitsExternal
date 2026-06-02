@@ -5,17 +5,20 @@ import { useState, useEffect, useCallback } from "react";
 import type { Profile } from "@/lib/types";
 
 export function useAuth() {
-  const [user] = useState<{ id: string; email?: string } | null>(() => {
+  const [user] = useState<{ id: string; email?: string; full_name?: string } | null>(() => {
     const stored = getStoredUser();
     if (stored?.id) return stored;
-    return { id: "b68a6912-36e1-4ac8-ae54-be5e1e964cca", email: "applicant@dhsud.gov.ph" };
+    return null;
   });
 
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!user?.id) return;
+    if (!user?.id) {
+      setLoading(false);
+      return;
+    }
     const fetchProfile = async () => {
       try {
         const res = await apiFetch(`/profile/${user.id}`);
@@ -32,7 +35,7 @@ export function useAuth() {
       }
       setProfile({
         id: user.id,
-        full_name: "Applicant",
+        full_name: user.full_name || "Applicant",
         email: user.email ?? "",
         role: "applicant",
         created_at: new Date().toISOString(),

@@ -63,13 +63,15 @@ export async function POST(req: NextRequest) {
     }
 
     const userData = response.data;
+    const userId = userData.id || userData.userId || userData.user?.id || userData.user?.userId;
+    const userEmail = userData.email || userData.user?.email || email;
 
     // Create response
     const res = NextResponse.json({ success: true, user: userData }, { status: 200 });
 
     // For the meantime (until JWT is fully supported), set a mock session cookie
     // so that middleware (if any) or frontend can identify the user is logged in
-    res.cookies.set("session", JSON.stringify({ email: userData.email || email, id: userData.id || userData.userId }), {
+    res.cookies.set("session", JSON.stringify({ email: userEmail, id: userId }), {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
       path: "/",
