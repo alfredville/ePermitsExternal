@@ -1,52 +1,40 @@
 "use client";
 
+import { apiFetch } from "@/lib/apiClient";
 import { useState, useEffect, useCallback } from "react";
-import { createClient } from "@/lib/supabase";
 import type { Application } from "@/lib/types";
 
 export function useApplications(userId?: string) {
   const [applications, setApplications] = useState<Application[]>([]);
   const [loading, setLoading] = useState(true);
-  const supabase = createClient();
 
   const fetchApplications = useCallback(async () => {
     if (!userId) return;
     setLoading(true);
-    const { data } = await supabase
-      .from("applications")
-      .select("*")
-      .eq("applicant_id", userId)
-      .order("updated_at", { ascending: false });
-    setApplications(data ?? []);
-    setLoading(false);
+    try {
+      const res = await apiFetch("/application");
+      if (res.ok) {
+        const data = await res.json();
+        // Assume API returns array, order it client side or API already ordered it
+        const sorted = (data ?? []).sort((a: any, b: any) => 
+          new Date(b.updated_at || b.created_at || 0).getTime() - new Date(a.updated_at || a.created_at || 0).getTime()
+        );
+        setApplications(sorted);
+      } else {
+        setApplications([]);
+      }
+    } catch (e) {
+      console.error("Failed to fetch applications", e);
+      setApplications([]);
+    } finally {
+      setLoading(false);
+    }
   }, [userId]);
 
   useEffect(() => {
     fetchApplications();
-
-    if (!userId) return;
-
-    const channelId = `applications-channel-${userId}-${Math.random()}`;
-    const channel = supabase
-      .channel(channelId)
-      .on(
-        "postgres_changes",
-        {
-          event: "*",
-          schema: "public",
-          table: "applications",
-          filter: `applicant_id=eq.${userId}`,
-        },
-        () => {
-          fetchApplications();
-        }
-      )
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [userId, fetchApplications]);
+    // Realtime subscriptions removed as the REST API does not support them currently.
+  }, [fetchApplications]);
 
   const stats = {
     total: applications.length,

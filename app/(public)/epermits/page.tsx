@@ -10,7 +10,6 @@ import {
   Grid2X2,
   Info,
 } from "lucide-react";
-import { createClient } from "@/lib/supabase-server";
 import AuthButtons from "@/components/auth/AuthButtons";
 
 const features = [
@@ -40,11 +39,7 @@ const features = [
   },
 ];
 
-export default async function ePermitsPage() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+export default function ePermitsPage() {
 
   return (
     <div className="min-h-screen flex flex-col bg-white overflow-x-hidden">

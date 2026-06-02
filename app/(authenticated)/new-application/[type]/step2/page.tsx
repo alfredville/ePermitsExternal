@@ -5,7 +5,7 @@ export const dynamic = 'force-dynamic';
 import { useState, useRef, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Upload, CheckCircle, AlertTriangle, XCircle, AlertCircle } from "lucide-react";
-import { createClient } from "@/lib/supabase";
+
 import { useApplicationForm } from "@/context/ApplicationFormContext";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/components/ui/ToastProvider";
@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/Button";
 import { usePageTitle } from "@/context/PageTitleContext";
 import { SLUG_TO_APPLICATION_TYPE, REQUIREMENTS_MAP } from "@/lib/constants";
 import type { RequirementStatus } from "@/lib/types";
+import { apiFetch } from "@/lib/apiClient";
 
 const STEPS = [
   { step: 1, label: "Application Form" },
@@ -30,7 +31,34 @@ interface RequirementRow {
   status: RequirementStatus;
 }
 
-const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
+const MAGIC_BYTES: Record<string, number[]> = {
+  pdf: [0x25, 0x50, 0x44, 0x46],
+  jpeg: [0xff, 0xd8, 0xff],
+  png: [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a],
+  gif87a: [0x47, 0x49, 0x46, 0x38, 0x37, 0x61],
+  gif89a: [0x47, 0x49, 0x46, 0x38, 0x39, 0x61],
+  bmp: [0x42, 0x4d],
+  webp: [0x52, 0x49, 0x46, 0x46],
+};
+
+function isValidFileSignature(file: File): Promise<boolean> {
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const arr = new Uint8Array(reader.result as ArrayBuffer);
+      const check = (sig: number[]) => sig.every((b, i) => arr[i] === b);
+      const isPdf = check(MAGIC_BYTES.pdf);
+      const isJpeg = check(MAGIC_BYTES.jpeg);
+      const isPng = check(MAGIC_BYTES.png);
+      const isGif = check(MAGIC_BYTES.gif87a) || check(MAGIC_BYTES.gif89a);
+      const isBmp = check(MAGIC_BYTES.bmp);
+      const isWebp = check(MAGIC_BYTES.webp) && arr[8] === 0x57 && arr[9] === 0x45 && arr[10] === 0x42 && arr[11] === 0x50;
+      resolve(isPdf || isJpeg || isPng || isGif || isBmp || isWebp);
+    };
+    reader.onerror = () => resolve(false);
+    reader.readAsArrayBuffer(file.slice(0, 12));
+  });
+}
 
 function StatusIcon({ status }: { status: RequirementStatus }) {
   if (status === "Compliant") return <CheckCircle className="w-5 h-5 text-green-500" />;
@@ -45,57 +73,71 @@ export default function Step2Page() {
   const { user } = useAuth();
   const { formState } = useApplicationForm();
   const { showToast } = useToast();
-  const supabase = createClient();
+
 
   const applicationType = SLUG_TO_APPLICATION_TYPE[type as string];
   const requirementNames = REQUIREMENTS_MAP[applicationType] ?? [];
 
-  const [rows, setRows] = useState<RequirementRow[]>(
-    requirementNames.map((name) => ({ name, status: "Missing" }))
-  );
+  const [rows, setRows] = useState<RequirementRow[]>([]);
   const [uploading, setUploading] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
   const fileInputRefs = useRef<(HTMLInputElement | null)[]>([]);
+
+  // Initialize rows when requirementNames is available
+  useEffect(() => {
+    if (requirementNames.length > 0) {
+      setRows(requirementNames.map((name) => ({ name, status: "Missing" })));
+    }
+  }, [applicationType]);
 
   // Load existing requirements if we are returning to this step
   useEffect(() => {
     const fetchRequirements = async () => {
       const appId = formState.applicationId;
-      if (!appId) return;
+      if (!appId || rows.length === 0) return;
 
-      const { data, error } = await supabase
-        .from("requirements")
-        .select("*")
-        .eq("application_id", appId);
+      try {
+        const res = await apiFetch(`/requirement/application/${appId}`);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data || data.length === 0) return;
 
-      if (error || !data || data.length === 0) return;
-
-      setRows((prev) =>
-        prev.map((r) => {
-          const existing = data.find((d) => d.requirement_name === r.name);
-          if (existing) {
-            return {
-              ...r,
-              fileName: existing.file_name,
-              filePath: existing.file_path,
-              fileSize: existing.file_size,
-              status: existing.status as RequirementStatus,
-            };
-          }
-          return r;
-        })
-      );
+        setRows((prev) =>
+          prev.map((r) => {
+            const existing = data.find((d: any) => d.requirement_name === r.name);
+            if (existing) {
+              return {
+                ...r,
+                fileName: existing.file_name,
+                filePath: existing.file_path,
+                fileSize: existing.file_size,
+                status: existing.status as RequirementStatus,
+              };
+            }
+            return r;
+          })
+        );
+      } catch (e) {
+        console.error("Failed to fetch requirements", e);
+      }
     };
 
     fetchRequirements();
-  }, [formState.applicationId, supabase]);
+  }, [formState.applicationId, rows.length]);
 
   const handleUpload = async (index: number, file: File) => {
-    // Validate
     const isValidType = file.type === "application/pdf" || file.type.startsWith("image/");
-    const isValidSize = file.size <= MAX_FILE_SIZE;
+    if (!isValidType) {
+      setRows((prev) =>
+        prev.map((r, i) =>
+          i === index ? { ...r, fileName: file.name, status: "Incorrect File", fileSize: file.size } : r
+        )
+      );
+      return;
+    }
 
-    if (!isValidType || !isValidSize) {
+    const validSignature = await isValidFileSignature(file);
+    if (!validSignature) {
       setRows((prev) =>
         prev.map((r, i) =>
           i === index ? { ...r, fileName: file.name, status: "Incorrect File", fileSize: file.size } : r
@@ -106,31 +148,37 @@ export default function Step2Page() {
 
     setUploading(index);
     const appId = formState.applicationId;
-    const slug = requirementNames[index].toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9-]/g, "");
-    
-    // Preserve original file extension
-    const extension = file.name.split('.').pop() || "pdf";
-    const filePath = `${user!.id}/${appId}/${slug}.${extension}`;
 
-    const { error } = await supabase.storage
-      .from("permit-documents")
-      .upload(filePath, file, { upsert: true });
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("requirement_name", requirementNames[index]);
 
-    if (error) {
-      showToast("error", "Upload Failed", error.message);
+      const res = await apiFetch(`/requirement/upload/${appId}`, {
+        method: "POST",
+        body: formData,
+      });
+
+      if (!res.ok) {
+        const errData = await res.json().catch(() => null);
+        throw new Error(errData?.message || "Upload failed");
+      }
+
+      const uploaded = await res.json();
+
+      setRows((prev) =>
+        prev.map((r, i) =>
+          i === index
+            ? { ...r, fileName: file.name, filePath: uploaded.file_path || uploaded.filename || file.name, fileSize: file.size, status: "Compliant" }
+            : r
+        )
+      );
+      showToast("success", "Uploaded!", `${file.name} uploaded successfully.`);
+    } catch (err: any) {
+      showToast("error", "Upload Failed", err.message);
+    } finally {
       setUploading(null);
-      return;
     }
-
-    setRows((prev) =>
-      prev.map((r, i) =>
-        i === index
-          ? { ...r, fileName: file.name, filePath, fileSize: file.size, status: "Compliant" }
-          : r
-      )
-    );
-    showToast("success", "Uploaded!", `${file.name} uploaded successfully.`);
-    setUploading(null);
   };
 
   const allCompliant = rows.every((r) => r.status === "Compliant");
@@ -144,23 +192,8 @@ export default function Step2Page() {
     setSaving(true);
 
     try {
-      // Delete existing requirements to prevent duplicates
-      await supabase.from("requirements").delete().eq("application_id", appId);
-
-      // Save requirements to DB
-      const inserts = rows.map((r) => ({
-        application_id: appId,
-        requirement_name: r.name,
-        file_name: r.fileName,
-        file_path: r.filePath,
-        file_size: r.fileSize,
-        status: r.status,
-        uploaded_at: new Date().toISOString(),
-      }));
-
-      const { error } = await supabase.from("requirements").insert(inserts);
-      if (error) throw new Error(error.message);
-
+      // Requirements are already saved server-side during upload via /requirement/upload.
+      // Just navigate to step 3.
       showToast("success", "Requirements saved!");
       router.push(`/new-application/${type}/step3`);
     } catch (err: any) {
@@ -222,7 +255,12 @@ export default function Step2Page() {
                           {uploading === i ? "Uploading..." : "Upload"}
                         </button>
                         {row.fileName && (
-                          <span className="text-xs text-gray-500 truncate max-w-32">{row.fileName}</span>
+                          <button
+                            onClick={() => window.open(`https://zerobacklogdbserver.tail2ad1a8.ts.net:8443/requirement/download/${encodeURIComponent(row.filePath || row.fileName)}`, "_blank")}
+                            className="text-xs text-[#1A3A8F] underline hover:text-blue-700 truncate max-w-32"
+                          >
+                            {row.fileName}
+                          </button>
                         )}
                         {!row.fileName && (
                           <span className="text-xs text-gray-300">—</span>
@@ -245,7 +283,7 @@ export default function Step2Page() {
                             {row.status}
                           </span>
                           {row.status === "Incorrect File" && (
-                            <p className="text-[10px] text-gray-400">Expected PDF/Image (Max. 10MB)</p>
+                            <p className="text-[10px] text-gray-400">Must be a valid PDF or image file</p>
                           )}
                         </div>
                       </div>

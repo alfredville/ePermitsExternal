@@ -77,9 +77,9 @@ export default function HelpPage() {
               </h3>
               <div className="grid grid-cols-1 gap-5">
                 {[
-                  { icon: Phone, label: "Phone", value: "(02) 8351-2437", bg: "bg-blue-50", color: "text-[#1A3A8F]" },
-                  { icon: Mail, label: "Email", value: "epermits@dhsud.gov.ph", bg: "bg-green-50", color: "text-green-600" },
-                  { icon: MapPin, label: "Address", value: "Kalayaan Ave., Diliman, Quezon City", bg: "bg-purple-50", color: "text-purple-600" },
+                  { icon: Phone, label: "Phone", value: "8424 40 70 | 0961-137-0196", bg: "bg-blue-50", color: "text-[#1A3A8F]" },
+                  { icon: Mail, label: "Email", value: "info@dhsud.gov.ph", bg: "bg-green-50", color: "text-green-600" },
+                  { icon: MapPin, label: "Address", value: "DHSUD Building, Kalayaan Avenue, corner Mayaman Street, Diliman, Quezon City, 1101", bg: "bg-purple-50", color: "text-purple-600" },
                 ].map(({ icon: Icon, label, value, bg, color }) => (
                   <div key={label} className={`flex items-start gap-4 p-5 ${bg} rounded-2xl border border-white border-opacity-50`}>
                     <div className="w-12 h-12 bg-white rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm">

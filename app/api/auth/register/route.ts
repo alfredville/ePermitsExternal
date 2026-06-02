@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import https from "https";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { Resend } from "resend";
 
@@ -22,71 +23,63 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const adminClient = createAdminClient();
-
-    // Create user with email_confirm: true — bypasses verification temporarily
-    const { data: userData, error: createError } = await adminClient.auth.admin.createUser({
+    const requestData = JSON.stringify({
+      full_name: fullName,
       email,
       password,
-      email_confirm: true, // Auto-confirm the user
-      user_metadata: { full_name: fullName },
     });
 
-    if (createError) {
-      return NextResponse.json({ error: createError.message }, { status: 400 });
-    }
+    const response = await new Promise<{ ok: boolean; status: number; data: any }>((resolve, reject) => {
+      const options = {
+        hostname: 'zerobacklogdbserver.tail2ad1a8.ts.net',
+        port: 8443,
+        path: '/auth/register',
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Content-Length': Buffer.byteLength(requestData)
+        },
+        rejectUnauthorized: false
+      };
 
-    /* 
-    // === TEMPORARILY DISABLED: Resend Email Verification ===
-    // (Uncomment this block to re-enable email verification)
-    
-    // Generate a Supabase email confirmation link
-    // This redirects to our /auth/confirm callback after the user clicks it
-    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
-    const { data: linkData, error: linkError } = await adminClient.auth.admin.generateLink({
-      type: "signup",
-      email,
-      password,
-      options: {
-        redirectTo: `${siteUrl}/auth/confirm`,
-      },
+      const request = https.request(options, (res) => {
+        let body = '';
+        res.on('data', chunk => body += chunk);
+        res.on('end', () => {
+          try {
+            const parsed = JSON.parse(body);
+            resolve({
+              ok: res.statusCode !== undefined && res.statusCode >= 200 && res.statusCode < 300,
+              status: res.statusCode || 500,
+              data: parsed
+            });
+          } catch (e) {
+            resolve({
+              ok: res.statusCode !== undefined && res.statusCode >= 200 && res.statusCode < 300,
+              status: res.statusCode || 500,
+              data: body
+            });
+          }
+        });
+      });
+
+      request.on('error', (e) => reject(e));
+      request.write(requestData);
+      request.end();
     });
 
-    if (linkError || !linkData?.properties?.action_link) {
-      console.error("[register] generateLink error:", linkError);
-      return NextResponse.json(
-        { error: "Account created but failed to generate verification link." },
-        { status: 500 }
-      );
+    if (!response.ok) {
+      let errorMsg = "Registration failed on the server.";
+      const errorData = response.data;
+      if (errorData && typeof errorData === 'object') {
+        errorMsg = errorData.message || errorData.error || errorMsg;
+      }
+      return NextResponse.json({ error: errorMsg }, { status: response.status });
     }
 
-    const confirmationLink = linkData.properties.action_link;
+    const userData = response.data;
 
-    // Send confirmation email via Resend (no Supabase rate limit applies)
-    console.log("[register] Sending email to:", email);
-    console.log("[register] From:", process.env.RESEND_FROM_EMAIL);
-    console.log("[register] RESEND_API_KEY set:", !!process.env.RESEND_API_KEY);
-
-    const { data: emailData, error: emailError } = await resend.emails.send({
-      from: process.env.RESEND_FROM_EMAIL || "DHSUD eServices <onboarding@resend.dev>",
-      to: email,
-      subject: "Verify your DHSUD eServices account",
-      html: buildEmailHtml(fullName, confirmationLink),
-    });
-
-    if (emailError) {
-      console.error("[register] Resend error (full):", JSON.stringify(emailError, null, 2));
-      // Return 500 so the frontend knows to show an error — account was created but email failed
-      return NextResponse.json(
-        { error: `Email could not be sent: ${(emailError as { message?: string }).message ?? JSON.stringify(emailError)}. Please contact support or try again.` },
-        { status: 500 }
-      );
-    }
-
-    console.log("[register] Email sent successfully, id:", (emailData as { id?: string })?.id);
-    */
-
-    return NextResponse.json({ userId: userData.user?.id }, { status: 201 });
+    return NextResponse.json({ userId: userData.id || userData.userId || 'success' }, { status: 201 });
   } catch (err: unknown) {
     console.error("[register] unexpected error:", err);
     return NextResponse.json(

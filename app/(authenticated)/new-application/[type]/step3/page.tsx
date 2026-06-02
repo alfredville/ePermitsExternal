@@ -5,10 +5,12 @@ export const dynamic = 'force-dynamic';
 import { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Folder } from "lucide-react";
-import { createClient } from "@/lib/supabase";
 import { useApplicationForm } from "@/context/ApplicationFormContext";
 import { Stepper } from "@/components/ui/Stepper";
 import { usePageTitle } from "@/context/PageTitleContext";
+import { SLUG_TO_APPLICATION_TYPE } from "@/lib/constants";
+import { apiFetch } from "@/lib/apiClient";
+import { useAuth } from "@/hooks/useAuth";
 
 const STEPS = [
   { step: 1, label: "Application Form" },
@@ -22,58 +24,98 @@ export default function Step3Page() {
   const router = useRouter();
   const { type } = useParams<{ type: string }>();
   const { formState } = useApplicationForm();
+  const { user, profile } = useAuth();
   const [certified, setCertified] = useState(false);
   const [loading, setLoading] = useState(false);
-  const supabase = createClient();
 
   const handleSubmit = async () => {
     if (!certified) return;
     setLoading(true);
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) { setLoading(false); return; }
 
-    const { data: app, error } = await supabase
-      .from("applications")
-      .update({ status: "For Payment", date_submitted: new Date().toISOString() })
-      .eq("id", formState.applicationId!)
-      .select()
-      .single();
+    const applicationType = SLUG_TO_APPLICATION_TYPE[type as string];
 
-    if (error || !app) { setLoading(false); return; }
+    try {
+      // Update application status to "For Payment" with all form fields
+      const updateRes = await apiFetch(`/application/${formState.applicationId}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          application_type: applicationType,
+          applicant_type: formState.applicantType,
+          company_name: formState.companyName,
+          authorized_representative: formState.authorizedRepresentative,
+          contact_number: formState.contactNumber,
+          email_address: formState.emailAddress,
+          project_name: formState.projectName,
+          project_location: formState.projectLocation,
+          region: formState.region,
+          status: "For Payment",
+          date_submitted: new Date().toISOString(),
+        }),
+      });
 
-    // Add timeline event
-    await supabase.from("application_timeline").insert({
-      application_id: app.id,
-      event_date: new Date().toISOString(),
-      description: "Application submitted successfully.",
-      stage: "Received"
-    });
+      if (!updateRes.ok) { setLoading(false); return; }
+      const app = await updateRes.json();
 
-    // Add notification
-    await supabase.from("notifications").insert({
-      user_id: user.id,
-      title: "Application Update",
-      message: "Your application has been received and is pending payment.",
-      type: "application_update",
-      reference_no: app.reference_no
-    });
+      // Add timeline event
+      await apiFetch(`/timeline/${app.id}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          event_date: new Date().toISOString(),
+          description: "Application submitted successfully.",
+          stage: "Received",
+        }),
+      });
 
-    const { error: payError } = await supabase.from("payments").insert({
-      application_id: app.id,
-      reference_no: app.reference_no,
-      amount: 700,
-      status: "Pending",
-      date_issued: new Date().toISOString(),
-      valid_until: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
-    });
+      // Add notification
+      await apiFetch(`/notification`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          application_id: app.id,
+          title: "Application Update",
+          message: "Your application has been received and is pending payment.",
+          type: "application_update",
+        }),
+      });
 
-    if (payError) {
-      console.error("Failed to create payment record:", payError);
-      // Even if payment creation fails, we might still want to proceed to step 4,
-      // but let's at least log it.
+      // Create payment record
+      await apiFetch(`/payment/${app.id}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          reference_no: app.reference_no,
+          amount: 700,
+          status: "Pending",
+          date_issued: new Date().toISOString(),
+          valid_until: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+        }),
+      });
+
+      // Send email notification
+      const recipients = [user?.email, formState.emailAddress].filter(Boolean) as string[];
+      if (recipients.length > 0) {
+        fetch("/api/email/status-update", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            to: recipients,
+            fullName: profile?.full_name || formState.projectName || user?.email || "Applicant",
+            referenceNo: app.reference_no,
+            applicationType: applicationType,
+            status: "For Payment",
+            message: "Your application has been received and is now pending payment. Please complete the payment to proceed with the evaluation.",
+          }),
+        }).catch((e) => console.error("Email send failed:", e));
+      }
+
+      router.push(`/new-application/${type}/step4`);
+    } catch (err) {
+      console.error("Submit error:", err);
+    } finally {
+      setLoading(false);
     }
-
-    router.push(`/new-application/${type}/step4`);
   };
 
   return (

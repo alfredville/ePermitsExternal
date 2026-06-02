@@ -10,6 +10,7 @@ import { usePageTitle } from "@/context/PageTitleContext";
 import { Badge } from "@/components/ui/StatusBadge";
 import { formatDateShort, formatCurrency } from "@/lib/utils";
 import type { Payment } from "@/lib/types";
+import { apiFetch } from "@/lib/apiClient";
 
 function PaymentStatusBadge({ status }: { status: string }) {
   if (status === "Paid") return <Badge variant="success">Paid</Badge>;
@@ -39,15 +40,23 @@ export default function PaymentsPage() {
   useEffect(() => {
     const fetchPayments = async () => {
       if (!user) return;
-      const { data, error } = await supabase
-        .from("payments")
-        .select("*, applications(reference_no, application_type, project_name)")
-        .order("date_issued", { ascending: false });
-      
-      if (error) console.error("Error fetching payments:", error);
-      
-      setPayments(data ?? []);
-      setLoading(false);
+      try {
+        const res = await apiFetch("/payment");
+        if (res.ok) {
+          const data = await res.json();
+          const sorted = (data ?? []).sort((a: any, b: any) => 
+            new Date(b.date_issued || 0).getTime() - new Date(a.date_issued || 0).getTime()
+          );
+          setPayments(sorted);
+        } else {
+          setPayments([]);
+        }
+      } catch (error) {
+        console.error("Error fetching payments:", error);
+        setPayments([]);
+      } finally {
+        setLoading(false);
+      }
     };
     fetchPayments();
   }, [user]);

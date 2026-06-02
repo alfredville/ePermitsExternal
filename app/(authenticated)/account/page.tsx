@@ -5,30 +5,37 @@ export const dynamic = 'force-dynamic';
 import { useState } from "react";
 import { User, Mail, Shield, Save } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
-import { createClient } from "@/lib/supabase";
+
 import { useToast } from "@/components/ui/ToastProvider";
 import { usePageTitle } from "@/context/PageTitleContext";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import { apiFetch } from "@/lib/apiClient";
 
 export default function AccountPage() {
   usePageTitle("MY ACCOUNT");
-  const { profile, user } = useAuth();
+  const { profile, user, updateProfile } = useAuth();
   const { showToast } = useToast();
-  const supabase = createClient();
   const [saving, setSaving] = useState(false);
   const [fullName, setFullName] = useState(profile?.full_name ?? "");
 
   const handleSave = async () => {
     if (!user) return;
     setSaving(true);
-    const { error } = await supabase
-      .from("profiles")
-      .update({ full_name: fullName })
-      .eq("id", user.id);
-    if (error) showToast("error", "Save Failed", error.message);
-    else showToast("success", "Profile updated!");
-    setSaving(false);
+    try {
+      const res = await apiFetch(`/profile`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ full_name: fullName }),
+      });
+      if (!res.ok) throw new Error("Failed to update profile");
+      updateProfile({ full_name: fullName });
+      showToast("success", "Profile updated!");
+    } catch (err: any) {
+      showToast("error", "Save Failed", err.message);
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (

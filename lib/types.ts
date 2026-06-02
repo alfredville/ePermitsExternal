@@ -47,6 +47,7 @@ export interface Application {
   email_address?: string;
   project_name?: string;
   project_location?: string;
+  region?: string;
   status: ApplicationStatus;
   date_submitted?: string;
   created_at: string;
@@ -102,6 +103,7 @@ export interface ApplicationFormState {
   emailAddress: string;
   projectName: string;
   projectLocation: string;
+  region: string;
   applicationId?: string;
   referenceNo?: string;
 }

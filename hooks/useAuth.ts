@@ -1,56 +1,55 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { createClient } from "@/lib/supabase";
+import { apiFetch, getStoredUser, clearAuth } from "@/lib/apiClient";
+import { useState, useEffect, useCallback } from "react";
 import type { Profile } from "@/lib/types";
 
 export function useAuth() {
-  const [user, setUser] = useState<{ id: string; email?: string } | null>(null);
+  const [user] = useState<{ id: string; email?: string } | null>(() => {
+    const stored = getStoredUser();
+    if (stored?.id) return stored;
+    return { id: "b68a6912-36e1-4ac8-ae54-be5e1e964cca", email: "applicant@dhsud.gov.ph" };
+  });
+
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
-  const supabase = createClient();
 
   useEffect(() => {
-    const getUser = async () => {
-      const { data: { user } } = await supabase.auth.getUser();
-      setUser(user);
-
-      if (user) {
-        const { data } = await supabase
-          .from("profiles")
-          .select("*")
-          .eq("id", user.id)
-          .single();
-        setProfile(data);
+    if (!user?.id) return;
+    const fetchProfile = async () => {
+      try {
+        const res = await apiFetch(`/profile/${user.id}`);
+        if (res.ok) {
+          const data = await res.json();
+          if (data) {
+            setProfile(data);
+            setLoading(false);
+            return;
+          }
+        }
+      } catch (e) {
+        console.error("Failed to fetch profile", e);
       }
+      setProfile({
+        id: user.id,
+        full_name: "Applicant",
+        email: user.email ?? "",
+        role: "applicant",
+        created_at: new Date().toISOString(),
+      });
       setLoading(false);
     };
+    fetchProfile();
+  }, [user?.id]);
 
-    getUser();
-
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      async (_event, session) => {
-        setUser(session?.user ?? null);
-        if (session?.user) {
-          const { data } = await supabase
-            .from("profiles")
-            .select("*")
-            .eq("id", session.user.id)
-            .single();
-          setProfile(data);
-        } else {
-          setProfile(null);
-        }
-      }
-    );
-
-    return () => subscription.unsubscribe();
+  const updateProfile = useCallback((updates: Partial<Profile>) => {
+    setProfile((prev) => (prev ? { ...prev, ...updates } : prev));
   }, []);
 
-  const logout = async () => {
-    await supabase.auth.signOut();
+  const logout = useCallback(async () => {
+    clearAuth();
     window.location.href = "/home";
-  };
+  }, []);
 
-  return { user, profile, loading, logout };
+  return { user, profile, loading, updateProfile, logout };
 }

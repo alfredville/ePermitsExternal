@@ -1,67 +1,59 @@
 "use client";
 
+import { apiFetch } from "@/lib/apiClient";
 import { useState, useEffect, useCallback } from "react";
-import { createClient } from "@/lib/supabase";
 import type { Notification } from "@/lib/types";
 
 export function useNotifications(userId?: string) {
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [loading, setLoading] = useState(true);
-  const supabase = createClient();
 
   const fetchNotifications = useCallback(async () => {
     if (!userId) return;
-    const { data } = await supabase
-      .from("notifications")
-      .select("*")
-      .eq("user_id", userId)
-      .order("created_at", { ascending: false });
-    setNotifications(data ?? []);
-    setLoading(false);
+    try {
+      const res = await apiFetch("/notification");
+      if (res.ok) {
+        const data = await res.json();
+        const sorted = (data ?? []).sort((a: any, b: any) => 
+          new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime()
+        );
+        setNotifications(sorted);
+      } else {
+        setNotifications([]);
+      }
+    } catch (e) {
+      console.error("Failed to fetch notifications", e);
+      setNotifications([]);
+    } finally {
+      setLoading(false);
+    }
   }, [userId]);
 
   useEffect(() => {
     fetchNotifications();
-
-    if (!userId) return;
-
-    // Use a unique channel name to avoid React StrictMode issues
-    const channelId = `notifications-channel-${userId}-${Math.random()}`;
-    const channel = supabase
-      .channel(channelId)
-      .on(
-        "postgres_changes",
-        {
-          event: "*",
-          schema: "public",
-          table: "notifications",
-          filter: `user_id=eq.${userId}`,
-        },
-        () => {
-          fetchNotifications();
-        }
-      )
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [userId, fetchNotifications]);
+    // Realtime subscriptions removed as the REST API does not support them currently.
+  }, [fetchNotifications]);
 
   const markAsRead = async (id: string) => {
-    await supabase.from("notifications").update({ is_read: true }).eq("id", id);
-    setNotifications((prev) =>
-      prev.map((n) => (n.id === id ? { ...n, is_read: true } : n))
-    );
+    try {
+      await apiFetch(`/notification/${id}/read`, { method: "PUT" });
+      await fetchNotifications();
+    } catch (e) {
+      console.error("Failed to mark as read", e);
+    }
   };
 
   const markAllAsRead = async () => {
     if (!userId) return;
-    await supabase
-      .from("notifications")
-      .update({ is_read: true })
-      .eq("user_id", userId);
-    setNotifications((prev) => prev.map((n) => ({ ...n, is_read: true })));
+    const unread = notifications.filter(n => !n.is_read);
+    try {
+      await Promise.all(unread.map(n => 
+        apiFetch(`/notification/${n.id}/read`, { method: "PUT" })
+      ));
+      await fetchNotifications();
+    } catch (e) {
+      console.error("Failed to mark all as read", e);
+    }
   };
 
   const unreadCount = notifications.filter((n) => !n.is_read).length;

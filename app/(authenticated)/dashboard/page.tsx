@@ -11,27 +11,30 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 import { formatDateShort } from "@/lib/utils";
 import { APPLICATION_TYPE_SHORT } from "@/lib/constants";
 import type { ApplicationType } from "@/lib/types";
-import { Eye } from "lucide-react";
+import { APPLICATION_TYPE_SLUGS } from "@/lib/constants";
+import { Edit3, Eye } from "lucide-react";
+
+const blueFilter = "invert(30%) sepia(87%) saturate(2311%) hue-rotate(208deg) brightness(97%) contrast(93%)";
 
 // Icons using the requested PNG files
 const icons = {
   total: (
-    <Image src="/docCheck.png" alt="Total Applications" width={64} height={64} className="object-contain" />
+    <Image src="/docCheck.png" alt="Total Applications" width={64} height={64} className="object-contain" style={{ filter: blueFilter }} />
   ),
   payment: (
-    <Image src="/clock.png" alt="For Payment" width={64} height={64} className="object-contain" />
+    <Image src="/clock.png" alt="For Payment" width={64} height={64} className="object-contain" style={{ filter: blueFilter }} />
   ),
   evaluation: (
-    <Image src="/people.png" alt="Ongoing Evaluation" width={64} height={64} className="object-contain" />
+    <Image src="/people.png" alt="Ongoing Evaluation" width={64} height={64} className="object-contain" style={{ filter: blueFilter }} />
   ),
   inspection: (
-    <Image src="/helmet.png" alt="Ongoing Inspection" width={64} height={64} className="object-contain" />
+    <Image src="/helmet.png" alt="Ongoing Inspection" width={64} height={64} className="object-contain" style={{ filter: blueFilter }} />
   ),
   approval: (
-    <Image src="/stamp.png" alt="Ongoing Approval" width={64} height={64} className="object-contain" />
+    <Image src="/stamp.png" alt="Ongoing Approval" width={64} height={64} className="object-contain" style={{ filter: blueFilter }} />
   ),
   released: (
-    <Image src="/check-mark.png" alt="Released" width={64} height={64} className="object-contain" />
+    <Image src="/check-mark.png" alt="Released" width={64} height={64} className="object-contain" style={{ filter: blueFilter }} />
   ),
 };
 
@@ -110,9 +113,19 @@ export default function DashboardPage() {
                     <td className="px-5 py-5"><StatusBadge status={app.status} /></td>
                     <td className="px-5 py-5 text-gray-500">{formatDateShort(app.updated_at)}</td>
                     <td className="px-5 py-5">
-                      <Link href={`/applications/${app.id}`} className="text-[#1A3A8F] hover:text-[#0F2461] transition-colors">
-                        <Eye className="w-6 h-6" strokeWidth={1.8} />
-                      </Link>
+                      {app.status === "Draft" ? (
+                        <Link href={`/new-application/${APPLICATION_TYPE_SLUGS[app.application_type as ApplicationType]}/step1?edit=${app.id}`} className="text-amber-600 hover:text-amber-700 transition-colors">
+                          <Edit3 className="w-6 h-6" strokeWidth={1.8} />
+                        </Link>
+                      ) : app.status === "For Payment" ? (
+                        <Link href={`/new-application/${APPLICATION_TYPE_SLUGS[app.application_type as ApplicationType]}/step4?edit=${app.id}`} className="text-green-600 hover:text-green-700 transition-colors font-semibold text-sm">
+                          Pay Now
+                        </Link>
+                      ) : (
+                        <Link href={`/applications/${app.id}`} className="text-[#1A3A8F] hover:text-[#0F2461] transition-colors">
+                          <Eye className="w-6 h-6" strokeWidth={1.8} />
+                        </Link>
+                      )}
                     </td>
                   </tr>
                 ))

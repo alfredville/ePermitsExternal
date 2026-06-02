@@ -2,7 +2,6 @@
 
 import { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase";
 import { useAuth } from "@/hooks/useAuth";
 
 const TIMEOUT_MS = 15 * 60 * 1000; // 15 minutes

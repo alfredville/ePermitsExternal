@@ -6,7 +6,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { Bell, AlertTriangle, MessageSquare, FileCheck, Download } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
-import { useNotifications } from "@/hooks/useNotifications";
+import { useNotificationContext } from "@/context/NotificationContext";
 import { usePageTitle } from "@/context/PageTitleContext";
 
 const TABS = ["Notifications", "Results / Documents"] as const;
@@ -29,7 +29,7 @@ const NOTIF_TYPE_LABEL: Record<string, { label: string; color: string }> = {
 export default function NotificationsPage() {
   usePageTitle("NOTIFICATIONS / RESULTS");
   const { user } = useAuth();
-  const { notifications, markAsRead, markAllAsRead } = useNotifications(user?.id);
+  const { notifications, markAsRead, markAllAsRead } = useNotificationContext();
   const [tab, setTab] = useState<Tab>("Notifications");
 
   const [selectedId, setSelectedId] = useState<string | null>(null);

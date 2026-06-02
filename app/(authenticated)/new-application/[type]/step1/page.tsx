@@ -4,7 +4,6 @@ export const dynamic = 'force-dynamic';
 
 import { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase";
 import { useApplicationForm } from "@/context/ApplicationFormContext";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/components/ui/ToastProvider";
@@ -12,7 +11,8 @@ import { Stepper } from "@/components/ui/Stepper";
 import { Button } from "@/components/ui/Button";
 import { Input, Select } from "@/components/ui/Input";
 import { usePageTitle } from "@/context/PageTitleContext";
-import { SLUG_TO_APPLICATION_TYPE, APPLICANT_TYPES } from "@/lib/constants";
+import { SLUG_TO_APPLICATION_TYPE, APPLICANT_TYPES, REGIONS } from "@/lib/constants";
+import { apiFetch } from "@/lib/apiClient";
 
 const STEPS = [
   { step: 1, label: "Application Form" },
@@ -28,7 +28,6 @@ export default function Step1Page() {
   const { user } = useAuth();
   const { formState, updateForm } = useApplicationForm();
   const { showToast } = useToast();
-  const supabase = createClient();
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -42,6 +41,7 @@ export default function Step1Page() {
     if (!formState.emailAddress.trim()) e.emailAddress = "Email address is required";
     if (!formState.projectName.trim()) e.projectName = "Project name is required";
     if (!formState.projectLocation.trim()) e.projectLocation = "Project location is required";
+    if (!formState.region) e.region = "Region is required";
     return e;
   };
 
@@ -54,69 +54,44 @@ export default function Step1Page() {
     try {
       if (!user) throw new Error("User not authenticated");
 
-      // Workaround for missing profiles (e.g. test accounts created before the DB trigger)
-      const { data: profile, error: selectErr } = await supabase
-        .from("profiles")
-        .select("id")
-        .eq("id", user.id)
-        .maybeSingle();
+      const payload = {
+        application_type: applicationType,
+        applicant_type: formState.applicantType,
+        company_name: formState.companyName,
+        authorized_representative: formState.authorizedRepresentative,
+        contact_number: formState.contactNumber,
+        email_address: formState.emailAddress,
+        project_name: formState.projectName,
+        project_location: formState.projectLocation,
+        region: formState.region,
+        status: "Draft",
+      };
 
-      if (!profile) {
-        const { error: profileErr } = await supabase.from("profiles").upsert({
-          id: user.id,
-          full_name: (user as any).user_metadata?.full_name || "Applicant",
-          email: user.email || "",
-          role: "External",
-        });
-        if (profileErr) {
-          throw new Error(`Failed to create missing profile: ${profileErr.message} (Select error: ${selectErr?.message || 'none'})`);
-        }
-      }
+      let data;
 
-      let data, error;
+      const handleErr = async (res: Response, label: string) => {
+        let msg = `Failed to ${label} application`;
+        try { const body = await res.text(); msg += ` (${res.status}: ${body})`; } catch {}
+        throw new Error(msg);
+      };
 
       if (formState.applicationId) {
-        // Update existing application
-        const res = await supabase
-          .from("applications")
-          .update({
-            applicant_type: formState.applicantType,
-            company_name: formState.companyName,
-            authorized_representative: formState.authorizedRepresentative,
-            contact_number: formState.contactNumber,
-            email_address: formState.emailAddress,
-            project_name: formState.projectName,
-            project_location: formState.projectLocation,
-          })
-          .eq("id", formState.applicationId)
-          .select()
-          .single();
-        data = res.data;
-        error = res.error;
+        const res = await apiFetch(`/application/${formState.applicationId}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) await handleErr(res, "update");
+        data = await res.json();
       } else {
-        // Create new application
-        const res = await supabase
-          .from("applications")
-          .insert({
-            applicant_id: user.id,
-            application_type: applicationType,
-            applicant_type: formState.applicantType,
-            company_name: formState.companyName,
-            authorized_representative: formState.authorizedRepresentative,
-            contact_number: formState.contactNumber,
-            email_address: formState.emailAddress,
-            project_name: formState.projectName,
-            project_location: formState.projectLocation,
-            status: "Draft",
-          })
-          .select()
-          .single();
-        data = res.data;
-        error = res.error;
+        const res = await apiFetch(`/application`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) await handleErr(res, "create");
+        data = await res.json();
       }
-
-      if (error) throw new Error(error.message);
-      if (!data) throw new Error("No data returned from database");
 
       updateForm({ applicationId: data.id, referenceNo: data.reference_no });
       showToast("success", "Saved!", "Application info saved.");
@@ -222,6 +197,16 @@ export default function Step1Page() {
                 onChange={(e) => updateForm({ projectLocation: e.target.value })}
                 error={errors.projectLocation}
                 id="project-location"
+              />
+              <Select
+                label="Region"
+                required
+                options={REGIONS.map((r) => ({ value: r, label: r }))}
+                value={formState.region}
+                onChange={(e) => updateForm({ region: e.target.value })}
+                error={errors.region}
+                placeholder="Select region"
+                id="region"
               />
             </div>
           </div>

@@ -106,20 +106,41 @@ function AuthContent({ onClose, initialTab = "login" }: AuthModalProps) {
 
     setLoginLoading(true);
     setLoginErrors({});
-    const { error } = await supabase.auth.signInWithPassword({
-      email: loginEmail,
-      password: loginPassword,
-    });
 
-    if (error) {
-      showToast("error", "Login Failed", error.message);
-      setLoginErrors({ password: error.message });
-    } else {
+    try {
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: loginEmail, password: loginPassword }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        const errMsg = json.error || "Login failed";
+        // If the backend says the email isn't verified, redirect to "check email"
+        if (errMsg.toLowerCase().includes("verify") || errMsg.toLowerCase().includes("not verified") || errMsg.toLowerCase().includes("unverified")) {
+          setRegisteredEmail(loginEmail);
+          setActiveTab("check-email");
+          setLoginLoading(false);
+          return;
+        }
+        throw new Error(errMsg);
+      }
+      const accessToken = json.access_token || json.token || json.user?.access_token;
+      const { setToken, setStoredUser } = await import("@/lib/apiClient");
+      if (accessToken) {
+        setToken(accessToken);
+      }
+      const userData = json.user || json;
+      if (userData?.id || userData?.email) {
+        setStoredUser({ id: userData.id, email: userData.email || loginEmail });
+      }
       showToast("success", "Welcome back!", "Redirecting to your dashboard...");
       router.push("/dashboard");
-      router.refresh();
+    } catch (err: any) {
+      showToast("error", "Login Failed", err.message);
+    } finally {
+      setLoginLoading(false);
     }
-    setLoginLoading(false);
   };
 
   const handleRegister = async (e: React.FormEvent) => {
@@ -149,17 +170,8 @@ function AuthContent({ onClose, initialTab = "login" }: AuthModalProps) {
         showToast("error", "Registration Failed", msg);
         setRegErrors({ email: msg });
       } else {
-        // [TEMPORARILY MODIFIED] Bypass "check email" and go straight to login
-        setLoginEmail(regEmail);
-        setActiveTab("login");
-        showToast("success", "Account Created!", "Your account is ready. Please log in.");
-        
-        /*
-        // === TEMPORARILY DISABLED: Resend Email Verification UI ===
-        // Switch to "check your email" confirmation panel
         setRegisteredEmail(regEmail);
         setActiveTab("check-email");
-        */
       }
     } catch {
       showToast("error", "Network Error", "Could not connect to the server. Please try again.");

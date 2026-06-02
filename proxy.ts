@@ -51,13 +51,10 @@ export async function proxy(request: NextRequest) {
   );
 
   if (isProtected && !user) {
-    const loginUrl = request.nextUrl.clone();
-    loginUrl.pathname = "/login";
-    return NextResponse.redirect(loginUrl);
+    // const loginUrl = request.nextUrl.clone();
+    // loginUrl.pathname = "/login";
+    // return NextResponse.redirect(loginUrl);
   }
-
-  // Allow users to view the login page even if they are logged in.
-  // (Removed the redirect to /dashboard to fulfill user request)
 
   return supabaseResponse;
 }

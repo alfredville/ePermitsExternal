@@ -5,13 +5,13 @@ export const dynamic = 'force-dynamic';
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { FileText, Folder, Printer, X, Download } from "lucide-react";
-import { createClient } from "@/lib/supabase";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { TrackingStepper } from "@/components/ui/Stepper";
 import { usePageTitle } from "@/context/PageTitleContext";
 import { useToast } from "@/components/ui/ToastProvider";
 import { formatDateShort, getStageIndex } from "@/lib/utils";
 import type { Application, ApplicationTimeline } from "@/lib/types";
+import { apiFetch } from "@/lib/apiClient";
 
 const STAGES = ["Received", "Evaluation", "Inspection", "Approval", "Release"];
 
@@ -29,23 +29,29 @@ export default function ApplicationDetailPage() {
   const [requirements, setRequirements] = useState<any[]>([]);
   const [loadingDocs, setLoadingDocs] = useState(false);
   
-  const supabase = createClient();
-
   useEffect(() => {
-    const fetch = async () => {
-      const [a, t] = await Promise.all([
-        supabase.from("applications").select("*").eq("id", id).single(),
-        supabase.from("application_timeline").select("*").eq("application_id", id).order("event_date"),
-      ]);
-      setApp(a.data); setTimeline(t.data ?? []); setLoading(false);
+    const fetchApp = async () => {
+      try {
+        const [appRes, timeRes] = await Promise.all([
+          apiFetch(`/application/${id}`),
+          apiFetch(`/timeline/${id}`),
+        ]);
+        
+        if (appRes.ok) {
+          setApp(await appRes.json());
+        }
+        if (timeRes.ok) {
+          const t = await timeRes.json();
+          // Sort timeline by event_date ascending just in case
+          setTimeline((t ?? []).sort((a: any, b: any) => new Date(a.event_date).getTime() - new Date(b.event_date).getTime()));
+        }
+      } catch (e) {
+        console.error("Error fetching app details", e);
+      } finally {
+        setLoading(false);
+      }
     };
-    fetch();
-    const channelId = `app-${id}-${Math.random()}`;
-    const ch = supabase.channel(channelId)
-      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "applications", filter: `id=eq.${id}` },
-        (p) => setApp(p.new as Application))
-      .subscribe();
-    return () => { supabase.removeChannel(ch); };
+    fetchApp();
   }, [id]);
 
   const handleAction = async (action: string) => {
@@ -54,19 +60,28 @@ export default function ApplicationDetailPage() {
     } else if (action === "View Documents") {
       setShowDocsModal(true);
       setLoadingDocs(true);
-      const { data } = await supabase.from("requirements").select("*").eq("application_id", id);
-      setRequirements(data || []);
-      setLoadingDocs(false);
+      try {
+        const res = await apiFetch(`/requirement/application/${id}`);
+        if (res.ok) {
+          setRequirements(await res.json() || []);
+        } else {
+          setRequirements([]);
+        }
+      } catch (e) {
+        console.error(e);
+        setRequirements([]);
+      } finally {
+        setLoadingDocs(false);
+      }
     } else if (action === "Download Receipt") {
       showToast("success", "Downloading...", "Your receipt is being generated and downloaded.");
     }
   };
 
-  const downloadDoc = async (filePath: string, fileName: string) => {
+  const downloadDoc = async (filePath: string) => {
+    const key = filePath || "unknown";
     try {
-      const { data, error } = await supabase.storage.from("permit-documents").createSignedUrl(filePath, 60);
-      if (error) throw error;
-      window.open(data.signedUrl, "_blank");
+      window.open(`https://zerobacklogdbserver.tail2ad1a8.ts.net:8443/requirement/download/${encodeURIComponent(key)}`, "_blank");
     } catch (err) {
       showToast("error", "Error", "Could not open document.");
     }
@@ -250,7 +265,7 @@ export default function ApplicationDetailPage() {
                         <p className="text-xs text-gray-500">{req.file_name}</p>
                       </div>
                       <button
-                        onClick={() => downloadDoc(req.file_path, req.file_name)}
+                        onClick={() => downloadDoc(req.file_path || req.file_name)}
                         className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 text-blue-600 hover:bg-blue-100 rounded-lg text-xs font-bold transition-colors"
                       >
                         <Download className="w-3.5 h-3.5" /> Open

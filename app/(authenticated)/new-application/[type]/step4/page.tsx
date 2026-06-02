@@ -6,12 +6,13 @@ import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Image from "next/image";
 import { CheckCircle, Info } from "lucide-react";
-import { createClient } from "@/lib/supabase";
 import { useApplicationForm } from "@/context/ApplicationFormContext";
 import { Stepper } from "@/components/ui/Stepper";
 import { usePageTitle } from "@/context/PageTitleContext";
 import { formatCurrency } from "@/lib/utils";
 import type { Application, Payment } from "@/lib/types";
+import { apiFetch } from "@/lib/apiClient";
+import { useAuth } from "@/hooks/useAuth";
 
 const STEPS = [
   { step: 1, label: "Application Form" },
@@ -24,8 +25,8 @@ export default function Step4Page() {
   usePageTitle("PAYMENT STATUS");
   const { type } = useParams<{ type: string }>();
   const router = useRouter();
+  const { user, profile } = useAuth();
   const { formState } = useApplicationForm();
-  const supabase = createClient();
 
   const [app, setApp] = useState<Application | null>(null);
   const [payment, setPayment] = useState<Payment | null>(null);
@@ -35,12 +36,24 @@ export default function Step4Page() {
   useEffect(() => {
     if (!formState.applicationId) return;
     const fetchData = async () => {
-      const [appRes, payRes] = await Promise.all([
-        supabase.from("applications").select("*").eq("id", formState.applicationId!).single(),
-        supabase.from("payments").select("*").eq("application_id", formState.applicationId!).order("date_issued", { ascending: false }).limit(1).single(),
-      ]);
-      setApp(appRes.data);
-      setPayment(payRes.data);
+      try {
+        const [appRes, payRes] = await Promise.all([
+          apiFetch(`/application/${formState.applicationId}`),
+          apiFetch(`/payment/${formState.applicationId}`),
+        ]);
+        if (appRes.ok) setApp(await appRes.json());
+        if (payRes.ok) {
+          const payments = await payRes.json();
+          // Get the most recent payment
+          if (Array.isArray(payments) && payments.length > 0) {
+            setPayment(payments[0]);
+          } else if (!Array.isArray(payments) && payments) {
+            setPayment(payments);
+          }
+        }
+      } catch (e) {
+        console.error("Error fetching step4 data", e);
+      }
     };
     fetchData();
   }, [formState.applicationId]);
@@ -48,54 +61,93 @@ export default function Step4Page() {
   const handlePayNow = async () => {
     setPaying(true);
     await new Promise((r) => setTimeout(r, 1500));
-    
-    if (payment) {
-      await supabase.from("payments").update({ status: "Paid" }).eq("id", payment.id);
-    } else {
-      // Create it if it was missing
-      await supabase.from("payments").insert({
-        application_id: formState.applicationId,
-        reference_no: app?.reference_no,
-        amount: 700,
-        status: "Paid",
-        date_issued: new Date().toISOString(),
-        valid_until: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
-      });
-    }
-    
-    await supabase.from("applications").update({ status: "Ongoing Evaluation" }).eq("id", formState.applicationId!);
 
-    // Insert timeline updates
-    await supabase.from("application_timeline").insert([
-      {
-        application_id: formState.applicationId,
-        event_date: new Date().toISOString(),
-        description: "Payment confirmed. Evaluation is in progress.",
-        stage: "Evaluation"
-      },
-      {
-        application_id: formState.applicationId,
-        event_date: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString(),
-        description: "For inspection (schedule to be advised).",
-        stage: "Inspection"
+    try {
+      if (payment) {
+        await apiFetch(`/payment/update/${payment.id}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ status: "Paid" }),
+        });
+      } else {
+        // Create it if it was missing
+        await apiFetch(`/payment/${formState.applicationId}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            reference_no: app?.reference_no,
+            amount: 700,
+            status: "Paid",
+            date_issued: new Date().toISOString(),
+            valid_until: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+          }),
+        });
       }
-    ]);
 
-    const { data: { user } } = await supabase.auth.getUser();
-    if (user) {
-      // Add notification
-      await supabase.from("notifications").insert({
-        user_id: user.id,
-        title: "Application Update",
-        message: "Payment confirmed. Your application is now under Ongoing Evaluation.",
-        type: "application_update",
-        reference_no: app?.reference_no
+      // Update application status
+      await apiFetch(`/application/${formState.applicationId}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: "Ongoing Evaluation" }),
       });
-    }
 
-    setPaid(true);
-    setPaying(false);
-    window.location.href = "https://www.lbp-eservices.com/egps/portal/Transactions.jsp";
+      // Insert timeline updates
+      await apiFetch(`/timeline/${formState.applicationId}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          event_date: new Date().toISOString(),
+          description: "Payment confirmed. Evaluation is in progress.",
+          stage: "Evaluation",
+        }),
+      });
+
+      await apiFetch(`/timeline/${formState.applicationId}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          event_date: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString(),
+          description: "For inspection (schedule to be advised).",
+          stage: "Inspection",
+        }),
+      });
+
+      // Add notification
+      await apiFetch(`/notification`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          application_id: formState.applicationId,
+          title: "Application Update",
+          message: "Payment confirmed. Your application is now under Ongoing Evaluation.",
+          type: "application_update",
+        }),
+      });
+
+      // Send email notification
+      const recipients = [user?.email, formState.emailAddress].filter(Boolean) as string[];
+      if (recipients.length > 0) {
+        fetch("/api/email/status-update", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            to: recipients,
+            fullName: profile?.full_name || formState.projectName || user?.email || "Applicant",
+            referenceNo: app?.reference_no,
+            applicationType: app?.application_type,
+            status: "Ongoing Evaluation",
+            message: "Payment confirmed. Your application is now under Ongoing Evaluation.",
+          }),
+        }).catch((e) => console.error("Email send failed:", e));
+      }
+
+      setPaid(true);
+      setPaying(false);
+      window.location.href = "https://www.lbp-eservices.com/egps/portal/Transactions.jsp";
+    } catch (err) {
+      console.error("Payment error:", err);
+      setPaying(false);
+    }
   };
 
   const fmt = (d?: string) =>

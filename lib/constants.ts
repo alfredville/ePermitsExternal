@@ -113,6 +113,26 @@ export const STATUS_LIST: ApplicationStatus[] = [
   "Disapproved",
 ];
 
+export const REGIONS = [
+  "NCR",
+  "CAR",
+  "NIR",
+  "RO1",
+  "RO2",
+  "RO3",
+  "RO4A",
+  "RO4B",
+  "RO5",
+  "RO6",
+  "RO7",
+  "RO8",
+  "RO9",
+  "RO10",
+  "RO11",
+  "RO12",
+  "RO13",
+];
+
 export const APPLICANT_TYPES = [
   "Individual",
   "Corporation",
