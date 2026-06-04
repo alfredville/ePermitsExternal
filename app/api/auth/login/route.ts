@@ -62,16 +62,22 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: errorMsg }, { status: response.status });
     }
 
-    const userData = response.data;
-    const userId = userData.id || userData.userId || userData.user?.id || userData.user?.userId;
-    const userEmail = userData.email || userData.user?.email || email;
+    const raw = response.data;
+    const id = raw.id || raw.userId || (typeof raw.user === 'object' ? raw.user.id || raw.user.userId : undefined);
+    const emailField = raw.email || (typeof raw.user === 'object' ? raw.user.email : undefined) || email;
+    const fullName =
+      raw.full_name || raw.fullName || raw.name ||
+      (typeof raw.user === 'object' ? raw.user.full_name || raw.user.fullName || raw.user.name : undefined);
+    const accessToken = raw.access_token || raw.token || (typeof raw.user === 'object' ? raw.user.access_token || raw.user.token : undefined);
 
-    // Create response
-    const res = NextResponse.json({ success: true, user: userData }, { status: 200 });
+    const res = NextResponse.json(
+      { success: true, id, email: emailField, full_name: fullName, access_token: accessToken },
+      { status: 200 }
+    );
 
     // For the meantime (until JWT is fully supported), set a mock session cookie
     // so that middleware (if any) or frontend can identify the user is logged in
-    res.cookies.set("session", JSON.stringify({ email: userEmail, id: userId }), {
+    res.cookies.set("session", JSON.stringify({ email: emailField, id }), {
       httpOnly: true,
       secure: true,
       sameSite: "lax",

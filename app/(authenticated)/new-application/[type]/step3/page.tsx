@@ -49,6 +49,7 @@ export default function Step3Page() {
           project_name: formState.projectName,
           project_location: formState.projectLocation,
           region: formState.region,
+          with_oias: formState.withOias,
           status: "For Payment",
           date_submitted: new Date().toISOString(),
         }),
@@ -150,6 +151,7 @@ export default function Step3Page() {
             { label: "Applicant / Company", value: formState.companyName || formState.authorizedRepresentative || "—" },
             { label: "Project Name", value: formState.projectName || "—" },
             { label: "Project Location", value: formState.projectLocation || "—" },
+            { label: "With OIAS", value: formState.withOias ? "Yes" : "No" },
             { label: "Date of Application", value: new Date().toLocaleDateString("en-PH", { year: "numeric", month: "long", day: "numeric" }) },
           ].map(({ label, value }) => (
             <div key={label} className="flex gap-8">

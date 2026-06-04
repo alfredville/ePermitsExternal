@@ -11,7 +11,7 @@ import { usePageTitle } from "@/context/PageTitleContext";
 import { useToast } from "@/components/ui/ToastProvider";
 import { formatDateShort, getStageIndex } from "@/lib/utils";
 import type { Application, ApplicationTimeline } from "@/lib/types";
-import { apiFetch } from "@/lib/apiClient";
+import { apiFetch, downloadFile } from "@/lib/apiClient";
 
 const STAGES = ["Received", "Evaluation", "Inspection", "Approval", "Release"];
 
@@ -28,6 +28,7 @@ export default function ApplicationDetailPage() {
   const [showDocsModal, setShowDocsModal] = useState(false);
   const [requirements, setRequirements] = useState<any[]>([]);
   const [loadingDocs, setLoadingDocs] = useState(false);
+  const [downloadingDoc, setDownloadingDoc] = useState<string | null>(null);
   
   useEffect(() => {
     const fetchApp = async () => {
@@ -80,10 +81,13 @@ export default function ApplicationDetailPage() {
 
   const downloadDoc = async (filePath: string) => {
     const key = filePath || "unknown";
+    setDownloadingDoc(key);
     try {
-      window.open(`https://zerobacklogdbserver.tail2ad1a8.ts.net:8443/requirement/download/${encodeURIComponent(key)}`, "_blank");
+      await downloadFile(`/requirement/download/${encodeURIComponent(key)}`);
     } catch (err) {
       showToast("error", "Error", "Could not open document.");
+    } finally {
+      setDownloadingDoc(null);
     }
   };
 
@@ -225,6 +229,7 @@ export default function ApplicationDetailPage() {
                 { label: "Email Address", value: app.email_address },
                 { label: "Project Name", value: app.project_name },
                 { label: "Project Location", value: app.project_location },
+                { label: "With OIAS", value: app.with_oias ? "Yes" : "No" },
               ].map((item, i) => (
                 <div key={i} className="grid grid-cols-3 gap-4 border-b border-gray-50 pb-3 last:border-0 last:pb-0">
                   <span className="text-sm font-medium text-gray-500">{item.label}</span>
@@ -266,9 +271,18 @@ export default function ApplicationDetailPage() {
                       </div>
                       <button
                         onClick={() => downloadDoc(req.file_path || req.file_name)}
-                        className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 text-blue-600 hover:bg-blue-100 rounded-lg text-xs font-bold transition-colors"
+                        disabled={downloadingDoc === (req.file_path || req.file_name)}
+                        className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 text-blue-600 hover:bg-blue-100 rounded-lg text-xs font-bold transition-colors disabled:opacity-50"
                       >
-                        <Download className="w-3.5 h-3.5" /> Open
+                        {downloadingDoc === (req.file_path || req.file_name) ? (
+                          <svg className="w-3.5 h-3.5 animate-spin" fill="none" viewBox="0 0 24 24">
+                            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                          </svg>
+                        ) : (
+                          <Download className="w-3.5 h-3.5" />
+                        )}
+                        {downloadingDoc === (req.file_path || req.file_name) ? "Opening..." : "Open"}
                       </button>
                     </div>
                   ))}

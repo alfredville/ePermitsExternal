@@ -126,15 +126,14 @@ function AuthContent({ onClose, initialTab = "login" }: AuthModalProps) {
         }
         throw new Error(errMsg);
       }
-      const accessToken = json.access_token || json.token || json.user?.access_token;
+      const accessToken = json.access_token || json.token;
       const { setToken, setStoredUser } = await import("@/lib/apiClient");
       if (accessToken) {
         setToken(accessToken);
       }
-      const userData = json.user || json;
-      const userId = userData?.id || userData?.userId || userData?.user?.id || userData?.user?.userId;
-      const userEmail = userData?.email || userData?.user?.email || loginEmail;
-      const userFullName = userData?.full_name || userData?.fullName || userData?.name || userData?.user?.full_name || userData?.user?.fullName || userData?.user?.name;
+      const userId = json?.id || json?.userId;
+      const userEmail = json?.email || loginEmail;
+      const userFullName = json?.full_name || json?.fullName || json?.name;
       if (userId || userEmail) {
         setStoredUser({ id: userId, email: userEmail, full_name: userFullName });
       }
@@ -171,8 +170,9 @@ function AuthContent({ onClose, initialTab = "login" }: AuthModalProps) {
 
       if (!res.ok) {
         const msg = json.error ?? "Registration failed. Please try again.";
+        const field = json.field || "email";
         showToast("error", "Registration Failed", msg);
-        setRegErrors({ email: msg });
+        setRegErrors({ [field]: msg });
       } else {
         setRegisteredEmail(regEmail);
         setActiveTab("check-email");

@@ -12,31 +12,31 @@ export async function POST(req: NextRequest) {
     // Basic server-side validation
     if (!email || !password || !fullName) {
       return NextResponse.json(
-        { error: "Email, password, and full name are required." },
+        { error: "Email, password, and full name are required.", field: "email" },
         { status: 400 }
       );
     }
     if (password.length < 8) {
       return NextResponse.json(
-        { error: "Password must be at least 8 characters." },
+        { error: "Password must be at least 8 characters.", field: "password" },
         { status: 400 }
       );
     }
     if (!/[A-Z]/.test(password)) {
       return NextResponse.json(
-        { error: "Password must contain at least one uppercase letter." },
+        { error: "Password must contain at least one uppercase letter.", field: "password" },
         { status: 400 }
       );
     }
     if (!/[a-z]/.test(password)) {
       return NextResponse.json(
-        { error: "Password must contain at least one lowercase letter." },
+        { error: "Password must contain at least one lowercase letter.", field: "password" },
         { status: 400 }
       );
     }
     if (!/[0-9]/.test(password)) {
       return NextResponse.json(
-        { error: "Password must contain at least one number." },
+        { error: "Password must contain at least one number.", field: "password" },
         { status: 400 }
       );
     }
@@ -92,12 +92,17 @@ export async function POST(req: NextRequest) {
       if (errorData && typeof errorData === 'object') {
         errorMsg = errorData.message || errorData.error || errorMsg;
       }
-      return NextResponse.json({ error: errorMsg }, { status: response.status });
+      return NextResponse.json({ error: errorMsg, field: errorData?.field }, { status: response.status });
     }
 
-    const userData = response.data;
+    const raw = response.data;
+    const id = raw.id || raw.userId || (typeof raw.user === 'object' ? raw.user.id || raw.user.userId : undefined);
+    const emailField = raw.email || (typeof raw.user === 'object' ? raw.user.email : undefined) || email;
+    const fullName =
+      raw.full_name || raw.fullName || raw.name ||
+      (typeof raw.user === 'object' ? raw.user.full_name || raw.user.fullName || raw.user.name : undefined);
 
-    return NextResponse.json({ userId: userData.id || userData.userId || 'success' }, { status: 201 });
+    return NextResponse.json({ success: true, id, email: emailField, full_name: fullName }, { status: 201 });
   } catch (err: unknown) {
     console.error("[register] unexpected error:", err);
     return NextResponse.json(

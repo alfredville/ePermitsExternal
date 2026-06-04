@@ -48,6 +48,7 @@ export interface Application {
   project_name?: string;
   project_location?: string;
   region?: string;
+  with_oias?: boolean;
   status: ApplicationStatus;
   date_submitted?: string;
   created_at: string;
@@ -104,6 +105,7 @@ export interface ApplicationFormState {
   projectName: string;
   projectLocation: string;
   region: string;
+  withOias: boolean;
   applicationId?: string;
   referenceNo?: string;
 }

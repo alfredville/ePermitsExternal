@@ -20,6 +20,7 @@ const defaultState: ApplicationFormState = {
   projectName: "",
   projectLocation: "",
   region: "",
+  withOias: false,
   applicationId: undefined,
   referenceNo: undefined,
 };
@@ -60,6 +61,7 @@ export function ApplicationFormProvider({
           projectName: data.project_name || "",
           projectLocation: data.project_location || "",
           region: data.region || "",
+          withOias: !!data.with_oias,
           applicationId: data.id,
           referenceNo: data.reference_no,
         });

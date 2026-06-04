@@ -1,6 +1,6 @@
 "use client";
 
-import { apiFetch, getStoredUser, clearAuth } from "@/lib/apiClient";
+import { getToken, getStoredUser, clearAuth } from "@/lib/apiClient";
 import { useState, useEffect, useCallback } from "react";
 import type { Profile } from "@/lib/types";
 
@@ -21,7 +21,10 @@ export function useAuth() {
     }
     const fetchProfile = async () => {
       try {
-        const res = await apiFetch(`/profile/${user.id}`);
+        const token = getToken();
+        const res = await fetch("/api/profile", {
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+        });
         if (res.ok) {
           const data = await res.json();
           if (data) {
@@ -35,7 +38,7 @@ export function useAuth() {
       }
       setProfile({
         id: user.id,
-        full_name: user.full_name || "Applicant",
+        full_name: user.full_name || "User",
         email: user.email ?? "",
         role: "applicant",
         created_at: new Date().toISOString(),

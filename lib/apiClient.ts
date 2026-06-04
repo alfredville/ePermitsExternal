@@ -1,4 +1,4 @@
-const API_BASE = "https://zerobacklogdbserver.tail2ad1a8.ts.net:8443";
+const API_BASE = "/api/proxy";
 const TOKEN_KEY = "epermit_access_token";
 const USER_KEY = "epermit_user";
 
@@ -36,6 +36,29 @@ export function clearStoredUser() {
 export function clearAuth() {
   clearToken();
   clearStoredUser();
+}
+
+export async function downloadFile(path: string) {
+  const token = getToken();
+  const res = await fetch(`${API_BASE}${path}`, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  });
+  if (!res.ok) throw new Error(`Download failed (${res.status})`);
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  const isLarge = blob.size > 10 * 1024 * 1024;
+  if (isLarge) {
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = path.split('/').pop() || 'download';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+  } else {
+    window.open(url, "_blank");
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  }
 }
 
 export function apiFetch(path: string, options?: RequestInit): Promise<Response> {
