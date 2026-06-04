@@ -98,11 +98,11 @@ export async function POST(req: NextRequest) {
     const raw = response.data;
     const id = raw.id || raw.userId || (typeof raw.user === 'object' ? raw.user.id || raw.user.userId : undefined);
     const emailField = raw.email || (typeof raw.user === 'object' ? raw.user.email : undefined) || email;
-    const fullName =
+    const returnedFullName =
       raw.full_name || raw.fullName || raw.name ||
-      (typeof raw.user === 'object' ? raw.user.full_name || raw.user.fullName || raw.user.name : undefined);
+      (typeof raw.user === 'object' ? raw.user.full_name || raw.user.fullName || raw.user.name : undefined) || fullName;
 
-    return NextResponse.json({ success: true, id, email: emailField, full_name: fullName }, { status: 201 });
+    return NextResponse.json({ success: true, id, email: emailField, full_name: returnedFullName }, { status: 201 });
   } catch (err: unknown) {
     console.error("[register] unexpected error:", err);
     return NextResponse.json(

@@ -56,7 +56,7 @@ async function proxy(req: NextRequest) {
     return NextResponse.json(json, { status: result.status });
   }
 
-  return new NextResponse(result.body, {
+  return new NextResponse(result.body as any, {
     status: result.status,
     headers: {
       'Content-Type': contentType,
