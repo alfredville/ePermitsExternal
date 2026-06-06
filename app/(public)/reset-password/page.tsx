@@ -69,8 +69,8 @@ function ResetPasswordContent() {
       const json = await res.json();
       if (res.ok) {
         setStatus("success");
-        setMessage("Password reset successfully! Redirecting to login...");
-        setTimeout(() => router.push("/login"), 3000);
+        setMessage("Password reset successfully! Redirecting...");
+        setTimeout(() => router.push("/epermits"), 3000);
       } else {
         setStatus("error");
         setMessage(json.error || "Failed to reset password.");
