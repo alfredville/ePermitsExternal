@@ -249,7 +249,7 @@ export default function DashboardPage() {
                       {[
                         { label: "Reference Number", value: <span className="font-extrabold text-gray-900">{viewApp.reference_no || "—"}</span> },
                         { label: "Application Type", value: <span className="font-normal text-gray-900">{viewApp.application_type}</span> },
-                        { label: "Date Submitted", value: <span className="font-normal text-gray-900">{fmt(viewApp.date_submitted)}</span> },
+                        { label: "Date Submitted", value: <span className="font-normal text-gray-900">{viewApp.status === "Draft" ? "—" : fmt(viewApp.date_submitted || viewApp.created_at)}</span> },
                         { label: "Status", value: <StatusBadge status={viewApp.status} /> },
                       ].map(({ label, value }) => (
                         <div key={label}>
@@ -373,6 +373,7 @@ export default function DashboardPage() {
                 { label: "Email Address", value: viewApp.email_address },
                 { label: "Project Name", value: viewApp.project_name },
                 { label: "Project Location", value: viewApp.project_location },
+                { label: "Date Submitted", value: viewApp.status === "Draft" ? "—" : fmt(viewApp.date_submitted || viewApp.created_at) },
                 { label: "With OIAS", value: viewApp.with_oias ? "Yes" : "No" },
               ].map((item, i) => (
                 <div key={i} className="grid grid-cols-3 gap-4 border-b border-gray-50 pb-3 last:border-0 last:pb-0">

@@ -134,7 +134,7 @@ export default function ApplicationDetailPage() {
           {[
             { label: "Reference Number", value: <span className="font-extrabold text-gray-900">{app.reference_no || "—"}</span> },
             { label: "Application Type", value: <span className="font-semibold text-gray-900">{app.application_type}</span> },
-            { label: "Date Submitted", value: <span className="font-extrabold text-gray-900">{fmt(app.date_submitted)}</span> },
+            { label: "Date Submitted", value: <span className="font-extrabold text-gray-900">{app.status === "Draft" ? "—" : fmt(app.date_submitted || app.created_at)}</span> },
             { label: "Status", value: <StatusBadge status={app.status} /> },
           ].map(({ label, value }) => (
             <div key={label}>

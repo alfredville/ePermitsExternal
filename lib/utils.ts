@@ -60,6 +60,7 @@ export function getStageIndex(status: ApplicationStatus): number {
     "Ongoing Approval",
     "Released",
   ];
+  if (status === "Paid") return 0;
   return stages.indexOf(status);
 }
 

@@ -143,7 +143,7 @@ export default function Step4Page() {
       await apiFetch(`/application/${formState.applicationId}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ status: "Paid" }),
+        body: JSON.stringify({ status: "Paid", date_submitted: new Date().toISOString() }),
       });
 
       setUploaded(true);
