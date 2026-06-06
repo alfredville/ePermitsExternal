@@ -357,7 +357,7 @@ export default function BHDPCalculatorPage() {
                     <span className="text-gray-500">Computed Land Area Cost:</span>
                     <span className="font-bold text-[#1A3A8F]">{fmt(results.landAreaCost)}</span>
                   </div>
-                  <p className="text-[10px] text-gray-400 mt-1">
+                  <p className="text-xs text-gray-400 mt-1">
                     = Land Area ({parseNum(form.totalLandArea).toLocaleString()} sqm) × Price per sqm
                   </p>
                 </div>
@@ -385,7 +385,7 @@ export default function BHDPCalculatorPage() {
                     <span className="text-gray-500">Computed Land Development Cost:</span>
                     <span className="font-bold text-[#1A3A8F]">{fmt(results.landDevelopmentCost)}</span>
                   </div>
-                  <p className="text-[10px] text-gray-400 mt-1">
+                  <p className="text-xs text-gray-400 mt-1">
                     = Land Area ({parseNum(form.totalLandArea).toLocaleString()} sqm) × Dev. Cost per sqm
                   </p>
                 </div>
@@ -422,7 +422,7 @@ export default function BHDPCalculatorPage() {
                     <span className="text-gray-500">Computed Building Construction Cost:</span>
                     <span className="font-bold text-[#1A3A8F]">{fmt(results.buildingConstructionCost)}</span>
                   </div>
-                  <p className="text-[10px] text-gray-400 mt-1">
+                  <p className="text-xs text-gray-400 mt-1">
                     = Floor Area ({parseNum(form.residentialFloorArea).toLocaleString()} sqm) × Cost per sqm
                   </p>
                 </div>

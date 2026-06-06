@@ -51,8 +51,8 @@ function NotificationAware({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-[#F5F7FA]">
       {/* ── Full-width dark page title bar ── */}
-      <div className="fixed top-0 left-0 right-0 z-50 h-[64px] bg-[#0F2461] flex items-center px-10">
-        <h1 className="text-white font-extrabold text-base uppercase tracking-[0.18em]">
+      <div className="fixed top-0 left-0 right-0 z-50 h-[72px] bg-[#0F2461] flex items-center px-10">
+        <h1 className="text-white font-extrabold text-lg uppercase tracking-[0.18em]">
           {title}
         </h1>
       </div>
@@ -61,7 +61,7 @@ function NotificationAware({ children }: { children: React.ReactNode }) {
       <Sidebar unreadCount={unreadCount} />
 
       {/* ── TopNav ── */}
-      <header className="fixed top-[64px] left-0 lg:left-[260px] right-0 h-[80px] z-30 bg-white border-b border-gray-200 flex items-center px-10 gap-4">
+      <header className="fixed top-[72px] left-0 lg:left-[300px] right-0 h-[90px] z-30 bg-white border-b border-gray-200 flex items-center px-10 gap-4">
         {/* Mobile spacer */}
         <div className="lg:hidden w-12" />
 
@@ -73,37 +73,37 @@ function NotificationAware({ children }: { children: React.ReactNode }) {
               <Image src="/dhsud-logo.png" alt="DHSUD" fill className="object-contain" />
             </div>
           </div>
-          <span className="text-3xl font-extrabold text-[#2563EB]">ePermits</span>
+          <span className="text-4xl font-bold text-[#2563EB]">ePermits</span>
         </div>
 
         {/* Right: Bell + divider + user */}
         <div className="flex items-center gap-5">
-          <Link href="/notifications" className="relative p-2.5 text-gray-500 hover:text-[#1A3A8F] transition-colors">
-            <Bell className="w-7 h-7" />
+          <Link href="/notifications" className="relative p-3 text-gray-500 hover:text-[#1A3A8F] transition-colors">
+            <Bell className="w-8 h-8" />
             {unreadCount > 0 && (
-              <span className="absolute top-1 right-1 w-3 h-3 bg-red-500 rounded-full border-2 border-white" />
+              <span className="absolute top-1 right-1 w-3.5 h-3.5 bg-red-500 rounded-full border-2 border-white" />
             )}
           </Link>
 
-          <div className="w-px h-10 bg-gray-200" />
+          <div className="w-px h-12 bg-gray-200" />
 
           <Link href="/account" className="flex items-center gap-3 group">
-            <div className="w-12 h-12 bg-[#EFF6FF] rounded-full flex items-center justify-center border border-[#DBEAFE]">
-              <User className="w-6 h-6 text-[#1A3A8F]" />
+            <div className="w-14 h-14 bg-[#EFF6FF] rounded-full flex items-center justify-center border border-[#DBEAFE]">
+              <User className="w-7 h-7 text-[#1A3A8F]" />
             </div>
             <div className="hidden sm:block">
-              <p className="text-base font-semibold text-gray-900 leading-tight">
+              <p className="text-lg font-semibold text-gray-900 leading-tight">
                 {profile?.full_name || "User"}
               </p>
-              <p className="text-sm text-gray-400">{profile?.full_name || "Applicant"}</p>
+              <p className="text-base text-gray-400">{profile?.full_name || "Applicant"}</p>
             </div>
-            <ChevronDown className="w-5 h-5 text-gray-400 hidden sm:block" />
+            <ChevronDown className="w-6 h-6 text-gray-400 hidden sm:block" />
           </Link>
         </div>
       </header>
 
       {/* ── Main content ── */}
-      <main className="lg:pl-[260px] pt-[144px] min-h-screen">
+      <main className="lg:pl-[300px] pt-[162px] min-h-screen">
         {children}
       </main>
     </div>

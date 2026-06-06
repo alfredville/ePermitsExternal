@@ -32,6 +32,7 @@ export function getStatusBadgeClass(status: ApplicationStatus): string {
   const map: Record<ApplicationStatus, string> = {
     Draft: "bg-gray-100 text-gray-600",
     "For Payment": "bg-amber-100 text-amber-700",
+    Paid: "bg-green-100 text-green-700",
     Received: "bg-blue-100 text-blue-700",
     "Ongoing Evaluation": "bg-blue-100 text-blue-700",
     "Ongoing Inspection": "bg-purple-100 text-purple-700",

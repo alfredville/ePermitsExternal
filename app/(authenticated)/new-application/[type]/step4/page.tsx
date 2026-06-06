@@ -2,13 +2,15 @@
 
 export const dynamic = 'force-dynamic';
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef, useCallback } from "react";
 import { useParams, useRouter } from "next/navigation";
+import Link from "next/link";
 import Image from "next/image";
-import { CheckCircle, Info } from "lucide-react";
+import { CheckCircle, Info, X } from "lucide-react";
 import { useApplicationForm } from "@/context/ApplicationFormContext";
 import { Stepper } from "@/components/ui/Stepper";
 import { usePageTitle } from "@/context/PageTitleContext";
+import { useToast } from "@/components/ui/ToastProvider";
 import { formatCurrency } from "@/lib/utils";
 import type { Application, Payment } from "@/lib/types";
 import { apiFetch } from "@/lib/apiClient";
@@ -25,13 +27,38 @@ export default function Step4Page() {
   usePageTitle("PAYMENT STATUS");
   const { type } = useParams<{ type: string }>();
   const router = useRouter();
-  const { user, profile } = useAuth();
+  useAuth();
   const { formState } = useApplicationForm();
 
   const [app, setApp] = useState<Application | null>(null);
   const [payment, setPayment] = useState<Payment | null>(null);
-  const [paying, setPaying] = useState(false);
-  const [paid, setPaid] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [uploaded, setUploaded] = useState(false);
+  const [uploadedFileName, setUploadedFileName] = useState<string>("");
+  const [uploadedFilePath, setUploadedFilePath] = useState<string>("");
+  const [showSuccessModal, setShowSuccessModal] = useState(false);
+  const [countdown, setCountdown] = useState(15);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const { showToast } = useToast();
+
+  const goToDashboard = useCallback(() => {
+    router.push("/dashboard");
+  }, [router]);
+
+  useEffect(() => {
+    if (!showSuccessModal) { setCountdown(15); return; }
+    const timer = setInterval(() => {
+      setCountdown((prev) => {
+        if (prev <= 1) {
+          clearInterval(timer);
+          goToDashboard();
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [showSuccessModal, goToDashboard]);
 
   useEffect(() => {
     if (!formState.applicationId) return;
@@ -44,11 +71,18 @@ export default function Step4Page() {
         if (appRes.ok) setApp(await appRes.json());
         if (payRes.ok) {
           const payments = await payRes.json();
-          // Get the most recent payment
           if (Array.isArray(payments) && payments.length > 0) {
             setPayment(payments[0]);
+            if (payments[0].proof_of_payment) {
+              setUploaded(true);
+              setUploadedFilePath(payments[0].proof_of_payment);
+            }
           } else if (!Array.isArray(payments) && payments) {
             setPayment(payments);
+            if ((payments as any).proof_of_payment) {
+              setUploaded(true);
+              setUploadedFilePath((payments as any).proof_of_payment);
+            }
           }
         }
       } catch (e) {
@@ -58,11 +92,34 @@ export default function Step4Page() {
     fetchData();
   }, [formState.applicationId]);
 
-  const handlePayNow = async () => {
-    setPaying(true);
-    await new Promise((r) => setTimeout(r, 1500));
+  const handleUploadProof = async (file: File) => {
+    const isValidType = file.type === "application/pdf" || file.type.startsWith("image/");
+    if (!isValidType) {
+      showToast("error", "Invalid File", "Please upload a PDF or image file.");
+      return;
+    }
 
+    setUploading(true);
     try {
+      const formData = new FormData();
+      formData.append("file", file);
+      if (payment?.id) {
+        formData.append("payment_id", payment.id);
+      }
+
+      const res = await apiFetch(`/payment/proof/${formState.applicationId}`, {
+        method: "POST",
+        body: formData,
+      });
+
+      if (!res.ok) {
+        const errData = await res.json().catch(() => null);
+        throw new Error(errData?.message || "Upload failed");
+      }
+
+      const uploadResult = await res.json();
+      const serverPath = uploadResult.file_path || "";
+
       if (payment) {
         await apiFetch(`/payment/update/${payment.id}`, {
           method: "PUT",
@@ -70,7 +127,6 @@ export default function Step4Page() {
           body: JSON.stringify({ status: "Paid" }),
         });
       } else {
-        // Create it if it was missing
         await apiFetch(`/payment/${formState.applicationId}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -84,69 +140,20 @@ export default function Step4Page() {
         });
       }
 
-      // Update application status
       await apiFetch(`/application/${formState.applicationId}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ status: "Ongoing Evaluation" }),
+        body: JSON.stringify({ status: "Paid" }),
       });
 
-      // Insert timeline updates
-      await apiFetch(`/timeline/${formState.applicationId}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          event_date: new Date().toISOString(),
-          description: "Payment confirmed. Evaluation is in progress.",
-          stage: "Evaluation",
-        }),
-      });
-
-      await apiFetch(`/timeline/${formState.applicationId}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          event_date: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString(),
-          description: "For inspection (schedule to be advised).",
-          stage: "Inspection",
-        }),
-      });
-
-      // Add notification
-      await apiFetch(`/notification`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          application_id: formState.applicationId,
-          title: "Application Update",
-          message: "Payment confirmed. Your application is now under Ongoing Evaluation.",
-          type: "application_update",
-        }),
-      });
-
-      // Send email notification
-      const recipients = [user?.email, formState.emailAddress].filter(Boolean) as string[];
-      if (recipients.length > 0) {
-        fetch("/api/email/status-update", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            to: recipients,
-            fullName: profile?.full_name || formState.projectName || user?.email || "Applicant",
-            referenceNo: app?.reference_no,
-            applicationType: app?.application_type,
-            status: "Ongoing Evaluation",
-            message: "Payment confirmed. Your application is now under Ongoing Evaluation.",
-          }),
-        }).catch((e) => console.error("Email send failed:", e));
-      }
-
-      setPaid(true);
-      setPaying(false);
-      window.location.href = "https://www.lbp-eservices.com/egps/portal/Transactions.jsp";
-    } catch (err) {
-      console.error("Payment error:", err);
-      setPaying(false);
+      setUploaded(true);
+      setUploadedFileName(file.name);
+      setUploadedFilePath(serverPath);
+      setShowSuccessModal(true);
+    } catch (err: any) {
+      showToast("error", "Upload Failed", err.message);
+    } finally {
+      setUploading(false);
     }
   };
 
@@ -160,7 +167,7 @@ export default function Step4Page() {
         <Stepper steps={STEPS} currentStep={4} />
       </div>
 
-      {/* Success banner */}
+      {/* {!showSuccessModal && (
       <div className="bg-green-50 border border-green-200 rounded-xl px-5 py-4 mb-6 flex items-start gap-3">
         <CheckCircle className="w-6 h-6 text-green-600 flex-shrink-0 mt-0.5" />
         <div>
@@ -173,8 +180,9 @@ export default function Step4Page() {
           </p>
         </div>
       </div>
+      )} */}
 
-      {/* Two-column: Order of Payment + QR */}
+      {/* Two-column: Order of Payment + Right side */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
         {/* Order of Payment */}
         <div className="bg-white border border-gray-200 rounded-xl p-6">
@@ -194,38 +202,49 @@ export default function Step4Page() {
           </div>
         </div>
 
-        {/* QR Code / Pay Now */}
-        <div className="bg-white border border-gray-200 rounded-xl p-6 flex flex-col items-center justify-center gap-3">
-          <p className="text-sm font-semibold text-gray-700">Scan to Pay via LinkBiz</p>
-          <div className="w-36 h-36 relative">
-            <Image
-              src="/linkbizportal.png"
-              alt="LinkBiz Portal Logo"
-              fill
-              className="object-contain"
-              onError={(e) => {
-                (e.target as HTMLImageElement).style.display = "none";
+        {/* Right column: QR + Upload */}
+        <div className="flex flex-col gap-4">
+          {/* Scan to Pay via LinkBiz */}
+          <div className="bg-white border border-gray-200 rounded-xl p-6 flex flex-col items-center justify-center gap-3">
+            <p className="text-sm font-semibold text-gray-700">Scan to Pay via LinkBiz</p>
+            <div className="w-36 h-36 relative">
+              <Image
+                src="/linkbizportal.png"
+                alt="LinkBiz Portal Logo"
+                fill
+                className="object-contain"
+                onError={(e) => {
+                  (e.target as HTMLImageElement).style.display = "none";
+                }}
+              />
+              <a href="https://www.lbp-eservices.com/egps/portal/Merchants.jsp" target="_blank" rel="noopener noreferrer" className="w-36 h-36 bg-gray-100 rounded-lg flex items-center justify-center border-2 border-dashed border-gray-300 hover:border-[#1A3A8F] transition-colors">
+                <span className="text-xs text-gray-400 text-center px-2">LinkBiz Portal</span>
+              </a>
+            </div>
+
+            <a href="https://www.lbp-eservices.com/egps/portal/Merchants.jsp" target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-[#1A3A8F] hover:underline">
+              or go to LinkBiz Portal →
+            </a>
+            <input
+              type="file"
+              accept=".pdf,image/*"
+              ref={fileInputRef}
+              className="hidden"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) handleUploadProof(file);
               }}
             />
-            {/* Fallback QR pattern */}
-            <div className="w-36 h-36 bg-gray-100 rounded-lg flex items-center justify-center border-2 border-dashed border-gray-300">
-              <span className="text-xs text-gray-400 text-center px-2">LinkBiz Portal</span>
-            </div>
-          </div>
-          <p className="text-xs text-gray-400 font-medium">OR</p>
-          {paid ? (
-            <div className="w-full py-3 text-center font-bold text-white bg-green-500 rounded-xl">
-              Payment Confirmed ✓
-            </div>
-          ) : (
+
+            {/*Upload Proof of Payment */}
             <button
-              onClick={handlePayNow}
-              disabled={paying}
+              onClick={() => fileInputRef.current?.click()}
+              disabled={uploading || showSuccessModal}
               className="w-full py-3 font-bold text-white bg-[#1A3A8F] rounded-xl hover:bg-[#0F2461] transition-colors disabled:opacity-60"
             >
-              {paying ? "Processing..." : "Pay Now"}
+              {uploading ? "Uploading..." : "Upload Proof of Payment"}
             </button>
-          )}
+          </div>
         </div>
       </div>
 
@@ -233,9 +252,55 @@ export default function Step4Page() {
       <div className="bg-blue-50 border border-blue-200 rounded-xl px-5 py-4 flex items-start gap-3">
         <Info className="w-5 h-5 text-blue-500 flex-shrink-0 mt-0.5" />
         <p className="text-sm text-blue-700">
-          After payment, please wait for confirmation. You will receive a notification once your payment is verified.
+          Upload your proof of payment (PDF or image). Once verified, you will receive a notification confirming your payment.
         </p>
       </div>
+
+      {/* Success Modal */}
+      {showSuccessModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+          <div className="bg-white rounded-2xl w-full max-w-md overflow-hidden shadow-2xl animate-in fade-in zoom-in-95 duration-200">
+            <div className="relative px-8 py-8 flex flex-col items-center text-center">
+              <button
+                onClick={goToDashboard}
+                className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+
+              <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mb-5">
+                <CheckCircle className="w-8 h-8 text-green-600" />
+              </div>
+
+              <h3 className="text-xl font-extrabold text-gray-900 mb-3">
+                Your application has been submitted successfully!
+              </h3>
+
+              <div className="w-full bg-gray-50 rounded-xl px-5 py-4 space-y-2 text-left mb-5">
+                <div className="flex justify-between">
+                  <span className="text-sm text-gray-500">Reference Number</span>
+                  <span className="text-sm font-extrabold text-gray-900">{app?.reference_no || "—"}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-sm text-gray-500">Date Submitted</span>
+                  <span className="text-sm font-semibold text-gray-900">{fmt(new Date().toISOString())}</span>
+                </div>
+              </div>
+
+              <button
+                onClick={goToDashboard}
+                className="w-full py-3 font-bold text-white bg-[#1A3A8F] rounded-xl hover:bg-[#0F2461] transition-colors"
+              >
+                Go to Dashboard
+              </button>
+
+              <p className="text-xs text-gray-400 mt-3">
+                Automatically redirecting in {countdown} seconds...
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

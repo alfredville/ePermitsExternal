@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { X, Search, MapPin } from "lucide-react";
+import { X, MapPin } from "lucide-react";
 import AuthModal from "@/components/auth/AuthModal";
 
 /* ─── Service definitions ─── */
@@ -61,14 +61,6 @@ const services = [
 
 /* ─── Services Modal ─── */
 function ServicesModal({ onClose }: { onClose: () => void }) {
-  const [query, setQuery] = useState("");
-
-  const filtered = services.filter(
-    (s) =>
-      s.name.toLowerCase().includes(query.toLowerCase()) ||
-      s.description.toLowerCase().includes(query.toLowerCase())
-  );
-
   return (
     /* Backdrop */
     <div
@@ -81,22 +73,22 @@ function ServicesModal({ onClose }: { onClose: () => void }) {
     >
       {/* Modal panel */}
       <div
-        className="relative bg-white rounded-2xl shadow-2xl w-full max-w-5xl max-h-[90vh] overflow-y-auto animate-slide-up"
+        className="relative bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto animate-slide-up"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Close button */}
         <button
           id="services-modal-close"
           onClick={onClose}
-          className="absolute top-5 right-5 w-10 h-10 flex items-center justify-center rounded-full text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors z-10"
+          className="absolute top-5 right-5 w-12 h-12 flex items-center justify-center rounded-full text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors z-10"
           aria-label="Close modal"
         >
-          <X className="w-6 h-6" />
+          <X className="w-7 h-7" />
         </button>
 
         {/* Header */}
-        <div className="px-8 pt-8 pb-4 text-center">
-          <h2 className="text-3xl md:text-4xl font-extrabold text-[#1A3A8F] mb-2">
+        <div className="px-8 pt-6 pb-2 text-center">
+          <h2 className="text-3xl md:text-4xl font-extrabold text-[#1A3A8F] mb-1">
             Explore DHSUD Digital Services
           </h2>
           <p className="text-base md:text-lg text-gray-500">
@@ -104,50 +96,42 @@ function ServicesModal({ onClose }: { onClose: () => void }) {
           </p>
         </div>
 
-        {/* Search */}
         <div className="px-8 pb-6">
-          <div className="relative">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-6 h-6 text-gray-400" />
-            <input
-              id="services-search"
-              type="text"
-              placeholder="Search services by name or keyword..."
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              className="w-full pl-12 pr-6 py-4 rounded-xl border border-gray-200 text-base focus:outline-none focus:ring-2 focus:ring-[#1A3A8F] focus:border-transparent text-gray-700 placeholder-gray-400"
-            />
-          </div>
-        </div>
-
-        <div className="px-8 pb-8">
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-6">
-            {filtered.map((svc) => (
-              <div
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+            {services.slice(0, 4).map((svc) => (
+              <Link
                 key={svc.id}
+                href={svc.href}
                 id={`service-card-${svc.id}`}
-                className="border border-gray-200 rounded-2xl p-6 flex flex-col items-center text-center gap-3 hover:border-[#1A3A8F] hover:shadow-lg transition-all duration-200 group"
+                onClick={onClose}
+                className="border border-gray-200 rounded-2xl p-4 flex flex-col items-center text-center gap-2 hover:border-[#1A3A8F] hover:shadow-lg transition-all duration-200 group"
               >
-                <div className="w-24 h-24 flex items-center justify-center mb-2">
+                <div className="w-20 h-20 flex items-center justify-center mb-1">
                   {svc.icon}
                 </div>
                 <h3 className="font-bold text-[#1A3A8F] text-lg leading-tight">{svc.name}</h3>
                 <p className="text-sm text-gray-500 leading-snug flex-1">{svc.description}</p>
-                <Link
-                  href={svc.href}
-                  id={`open-service-${svc.id}`}
-                  className="mt-2 px-6 py-2.5 text-sm font-bold text-white bg-[#1A3A8F] rounded-lg hover:bg-[#0F2461] transition-colors w-full text-center"
-                  onClick={onClose}
-                >
-                  Open Service
-                </Link>
-              </div>
+              </Link>
             ))}
+            {/* Last row centered */}
+            <div className="col-span-full flex justify-center gap-4">
+              {services.slice(4).map((svc) => (
+                <Link
+                  key={svc.id}
+                  href={svc.href}
+                  id={`service-card-${svc.id}`}
+                  onClick={onClose}
+                  className="border border-gray-200 rounded-2xl p-4 flex flex-col items-center text-center gap-2 hover:border-[#1A3A8F] hover:shadow-lg transition-all duration-200 group w-[calc(25%-0.75rem)]"
+                >
+                  <div className="w-20 h-20 flex items-center justify-center mb-1">
+                    {svc.icon}
+                  </div>
+                  <h3 className="font-bold text-[#1A3A8F] text-lg leading-tight">{svc.name}</h3>
+                  <p className="text-sm text-gray-500 leading-snug flex-1">{svc.description}</p>
+                </Link>
+              ))}
+            </div>
           </div>
-          {filtered.length === 0 && (
-            <p className="text-center text-gray-400 py-8 text-sm">
-              No services found matching &ldquo;{query}&rdquo;.
-            </p>
-          )}
         </div>
       </div>
     </div>
@@ -164,11 +148,11 @@ export default function HomePage() {
 
       {/* ── NAVBAR ── */}
       <header className="sticky top-0 z-40 bg-white border-b border-gray-100 shadow-sm">
-        <div className="w-full mx-auto px-4 lg:px-8 h-[72px] flex items-center gap-4">
+        <div className="w-full mx-auto px-4 lg:px-8 h-[80px] flex items-center gap-4">
 
           {/* Logo */}
           <Link href="/home" id="nav-logo" className="flex items-center gap-3 flex-shrink-0">
-            <div className="w-12 h-12 relative flex-shrink-0">
+            <div className="w-14 h-14 relative flex-shrink-0">
               <Image
                 src="/dhsud-logo.png"
                 alt="DHSUD Official Seal"
@@ -177,60 +161,42 @@ export default function HomePage() {
                 priority
               />
             </div>
-            <span className="text-lg font-extrabold text-[#1A3A8F] leading-tight">
+            <span className="text-xl font-extrabold text-[#1A3A8F] leading-tight">
               DHSUD <span className="font-semibold text-gray-600">eServices Portal</span>
             </span>
           </Link>
 
           {/* Nav links */}
-          <nav className="hidden md:flex items-center gap-1 flex-1 justify-center" aria-label="Main navigation">
+          <nav className="hidden md:flex items-center gap-1 ml-auto" aria-label="Main navigation">
             <Link
               href="/home"
               id="nav-home"
-              className="px-4 py-2 text-sm font-semibold text-[#1A3A8F] border-b-2 border-[#1A3A8F] transition-colors"
+              className="px-5 py-2.5 text-base font-semibold text-[#1A3A8F] border-b-2 border-[#1A3A8F] transition-colors"
             >
               Home
             </Link>
             <button
               id="nav-services"
               onClick={() => setShowServices(true)}
-              className="px-4 py-2 text-sm font-medium text-gray-600 hover:text-[#1A3A8F] transition-colors border-b-2 border-transparent hover:border-[#1A3A8F]"
+              className="px-5 py-2.5 text-base font-medium text-gray-600 hover:text-[#1A3A8F] transition-colors border-b-2 border-transparent hover:border-[#1A3A8F]"
             >
               Services
             </button>
             <Link
               href="#about"
               id="nav-about"
-              className="px-4 py-2 text-sm font-medium text-gray-600 hover:text-[#1A3A8F] transition-colors border-b-2 border-transparent hover:border-[#1A3A8F]"
+              className="px-5 py-2.5 text-base font-medium text-gray-600 hover:text-[#1A3A8F] transition-colors border-b-2 border-transparent hover:border-[#1A3A8F]"
             >
               About
             </Link>
             <Link
               href="/help"
               id="nav-help"
-              className="px-4 py-2 text-sm font-medium text-gray-600 hover:text-[#1A3A8F] transition-colors border-b-2 border-transparent hover:border-[#1A3A8F]"
+              className="px-5 py-2.5 text-base font-medium text-gray-600 hover:text-[#1A3A8F] transition-colors border-b-2 border-transparent hover:border-[#1A3A8F]"
             >
               Help
             </Link>
           </nav>
-
-          {/* Auth buttons */}
-          <div className="flex items-center gap-3 ml-auto">
-            <button
-              onClick={() => setAuthModalTab("login")}
-              id="nav-login"
-              className="px-5 py-2 text-sm font-semibold text-[#1A3A8F] border-2 border-[#1A3A8F] rounded-lg hover:bg-[#EFF6FF] transition-colors"
-            >
-              Login
-            </button>
-            <button
-              onClick={() => setAuthModalTab("register")}
-              id="nav-register"
-              className="px-5 py-2 text-sm font-semibold text-white bg-[#1A3A8F] rounded-lg hover:bg-[#0F2461] transition-colors shadow-sm"
-            >
-              Register
-            </button>
-          </div>
         </div>
       </header>
 
@@ -255,19 +221,19 @@ export default function HomePage() {
           }}
         />
 
-        <div className="relative max-w-[1400px] mx-auto px-6 lg:px-12 h-full flex items-center pt-16 pb-0 min-h-[calc(100vh-72px)]">
+        <div className="relative max-w-[1400px] mx-auto px-3 lg:px-12 h-full flex items-center pt-16 pb-0 min-h-[calc(100vh-72px)]">
           {/* Left — Text content */}
           <div className="flex-1 max-w-xl z-10 pb-20">
             <h1 className="text-4xl lg:text-5xl xl:text-6xl font-extrabold text-[#0F2461] leading-[1.1] mb-4">
               Access DHSUD<br />services online
             </h1>
-            <p className="text-base text-gray-600 mb-8 leading-relaxed max-w-sm">
+            <p className="text-lg text-gray-600 mb-10 leading-relaxed max-w-md">
               One portal for key DHSUD digital services, applications, tracking, payments, and results.
             </p>
             <button
               id="hero-explore-btn"
               onClick={() => setShowServices(true)}
-              className="inline-flex items-center px-8 py-4 bg-[#1A3A8F] text-white font-bold rounded-xl hover:bg-[#0F2461] transition-all shadow-lg hover:shadow-xl hover:-translate-y-0.5 text-base"
+              className="inline-flex items-center px-12 py-4 bg-[#3659d9] text-white font-bold rounded-xl hover:bg-[#2a47b5] transition-all shadow-lg hover:shadow-xl hover:-translate-y-0.5 text-3xl"
             >
               Explore Services
             </button>

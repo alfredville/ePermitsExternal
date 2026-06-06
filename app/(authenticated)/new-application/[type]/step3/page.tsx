@@ -165,8 +165,8 @@ export default function Step3Page() {
         <div className="flex items-center justify-between px-6 py-4 border-t border-gray-100 bg-gray-50">
           <div className="flex items-center gap-2.5">
             <Folder className="w-5 h-5 text-[#1A3A8F]" strokeWidth={1.8} />
-            <span className="font-semibold text-gray-800 text-sm">Requirements</span>
-            <span className="text-sm text-gray-500 ml-1">Documents uploaded</span>
+            <span className="font-semibold text-gray-800 text-sm">Requirements uploaded</span>
+            {/* <span className="text-sm text-gray-500 ml-1">Documents uploaded</span> */}
           </div>
           <button
             onClick={() => router.push(`/new-application/${type}/step2`)}

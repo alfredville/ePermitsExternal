@@ -13,7 +13,7 @@ export function StatusBadge({ status, className = "" }: StatusBadgeProps) {
   const colorClass = getStatusBadgeClass(status as ApplicationStatus);
   return (
     <span
-      className={`inline-flex items-center px-3 py-1.5 rounded-full text-sm font-semibold whitespace-nowrap ${colorClass} ${className}`}
+      className={`inline-flex items-center px-4 py-2 rounded-full text-base font-semibold whitespace-nowrap ${colorClass} ${className}`}
     >
       {status}
     </span>
@@ -37,7 +37,7 @@ export function Badge({ children, className = "", variant = "default" }: BadgePr
   };
   return (
     <span
-      className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-semibold ${variants[variant]} ${className}`}
+      className={`inline-flex items-center px-4 py-1.5 rounded-full text-base font-semibold ${variants[variant]} ${className}`}
     >
       {children}
     </span>

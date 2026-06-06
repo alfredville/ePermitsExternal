@@ -18,12 +18,12 @@ export default function AuthButtons({ className = "", variant = "default" }: Aut
   const [authTab, setAuthTab] = useState<"login" | "register" | null>(null);
 
   const loginClass = variant === "rounded"
-    ? "px-6 py-2.5 text-sm font-semibold text-[#1A3A8F] border-2 border-[#1A3A8F] rounded-xl hover:bg-[#EFF6FF] transition-colors"
-    : "px-5 py-2 text-sm font-semibold text-[#1A3A8F] border-2 border-[#1A3A8F] rounded-lg hover:bg-[#EFF6FF] transition-colors";
+    ? "px-8 py-3 text-base font-semibold text-[#1A3A8F] border-2 border-[#1A3A8F] rounded-xl hover:bg-[#EFF6FF] transition-colors"
+    : "px-6 py-2.5 text-base font-semibold text-[#1A3A8F] border-2 border-[#1A3A8F] rounded-lg hover:bg-[#EFF6FF] transition-colors";
 
   const registerClass = variant === "rounded"
-    ? "px-6 py-2.5 text-sm font-semibold text-white bg-[#1A3A8F] rounded-xl hover:bg-[#0F2461] transition-colors shadow-md"
-    : "px-5 py-2 text-sm font-semibold text-white bg-[#1A3A8F] rounded-lg hover:bg-[#0F2461] transition-colors shadow-sm";
+    ? "px-8 py-3 text-base font-semibold text-white bg-[#1A3A8F] rounded-xl hover:bg-[#0F2461] transition-colors shadow-md"
+    : "px-6 py-2.5 text-base font-semibold text-white bg-[#1A3A8F] rounded-lg hover:bg-[#0F2461] transition-colors shadow-sm";
 
   return (
     <>

@@ -46,22 +46,22 @@ function VerifyEmailContent() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F8F9FB]">
-      <div className="bg-[#0F2461] py-3 px-6">
-        <p className="text-white font-bold text-xl uppercase tracking-wide text-left">Email Verification</p>
+      <div className="bg-[#0F2461] py-4 px-6">
+        <p className="text-white font-bold text-2xl uppercase tracking-wide text-left">Email Verification</p>
       </div>
 
       <header className="bg-white border-b border-gray-100 shadow-sm">
-        <div className="w-full mx-auto px-4 lg:px-8 h-20 flex items-center gap-3">
+        <div className="w-full mx-auto px-4 lg:px-8 h-24 flex items-center gap-3">
           <Link href="/home" className="flex items-center gap-4">
-            <div className="w-12 h-12 relative flex-shrink-0">
+            <div className="w-14 h-14 relative flex-shrink-0">
               <Image src="/dhsud-logo.png" alt="DHSUD Logo" fill className="object-contain" />
             </div>
             <div>
-              <p className="text-sm font-bold text-gray-400 leading-none uppercase tracking-wide">DHSUD</p>
-              <p className="text-xl font-extrabold text-[#1A3A8F] leading-tight">eServices Portal</p>
+              <p className="text-base font-bold text-gray-400 leading-none uppercase tracking-wide">DHSUD</p>
+              <p className="text-2xl font-extrabold text-[#1A3A8F] leading-tight">eServices Portal</p>
             </div>
-            <span className="w-px h-11 bg-gray-200 mx-2" />
-            <span className="text-3xl font-extrabold text-[#2563EB]">ePermits</span>
+            <span className="w-px h-12 bg-gray-200 mx-2" />
+            <span className="text-4xl font-extrabold text-[#2563EB]">ePermits</span>
           </Link>
         </div>
       </header>
@@ -70,20 +70,20 @@ function VerifyEmailContent() {
         <div className="w-full max-w-md bg-white rounded-2xl shadow-xl border border-gray-100 p-10 text-center">
           {status === "loading" && (
             <>
-              <Loader2 className="w-16 h-16 mx-auto mb-6 text-[#2563EB] animate-spin" />
-              <h2 className="text-2xl font-extrabold text-gray-900 mb-2">Verifying...</h2>
-              <p className="text-gray-500 text-sm">Please wait while we verify your email.</p>
+              <Loader2 className="w-20 h-20 mx-auto mb-6 text-[#2563EB] animate-spin" />
+              <h2 className="text-3xl font-extrabold text-gray-900 mb-2">Verifying...</h2>
+              <p className="text-gray-500 text-base">Please wait while we verify your email.</p>
             </>
           )}
 
           {status === "success" && (
             <>
-              <CheckCircle className="w-16 h-16 mx-auto mb-6 text-green-500" />
-              <h2 className="text-2xl font-extrabold text-gray-900 mb-2">Email Verified!</h2>
-              <p className="text-gray-500 text-sm mb-8">{message}</p>
+              <CheckCircle className="w-20 h-20 mx-auto mb-6 text-green-500" />
+              <h2 className="text-3xl font-extrabold text-gray-900 mb-2">Email Verified!</h2>
+              <p className="text-gray-500 text-base mb-8">{message}</p>
               <Link
                 href="/login?verified=1"
-                className="inline-block w-full py-3 px-4 rounded-xl bg-[#1A3A8F] text-white font-semibold text-sm hover:bg-[#0F2461] transition-colors text-center"
+                className="inline-block w-full py-4 px-5 rounded-xl bg-[#1A3A8F] text-white font-semibold text-base hover:bg-[#0F2461] transition-colors text-center"
               >
                 Proceed to Login
               </Link>
@@ -92,12 +92,12 @@ function VerifyEmailContent() {
 
           {status === "error" && (
             <>
-              <XCircle className="w-16 h-16 mx-auto mb-6 text-red-500" />
-              <h2 className="text-2xl font-extrabold text-gray-900 mb-2">Verification Failed</h2>
-              <p className="text-gray-500 text-sm mb-8">{message}</p>
+              <XCircle className="w-20 h-20 mx-auto mb-6 text-red-500" />
+              <h2 className="text-3xl font-extrabold text-gray-900 mb-2">Verification Failed</h2>
+              <p className="text-gray-500 text-base mb-8">{message}</p>
               <Link
                 href="/home"
-                className="inline-block w-full py-3 px-4 rounded-xl border-2 border-[#1A3A8F] text-[#1A3A8F] font-semibold text-sm hover:bg-[#1A3A8F] hover:text-white transition-colors text-center"
+                className="inline-block w-full py-4 px-5 rounded-xl border-2 border-[#1A3A8F] text-[#1A3A8F] font-semibold text-base hover:bg-[#1A3A8F] hover:text-white transition-colors text-center"
               >
                 Back to Home
               </Link>

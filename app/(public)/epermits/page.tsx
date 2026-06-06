@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import {
@@ -7,10 +10,9 @@ import {
   Download,
   Home,
   ChevronRight,
-  Grid2X2,
   Info,
 } from "lucide-react";
-import AuthButtons from "@/components/auth/AuthButtons";
+import AuthModal from "@/components/auth/AuthModal";
 
 const features = [
   {
@@ -40,15 +42,16 @@ const features = [
 ];
 
 export default function ePermitsPage() {
+  const [authTab, setAuthTab] = useState<"login" | "register" | null>(null);
 
   return (
     <div className="min-h-screen flex flex-col bg-white overflow-x-hidden">
       {/* ── TOP NAV ── */}
       <header className="sticky top-0 z-50 bg-white border-b border-gray-100 shadow-sm">
-        <div className="w-full mx-auto px-4 lg:px-8 h-20 flex items-center gap-6">
+        <div className="w-full mx-auto px-4 lg:px-8 h-24 flex items-center gap-6">
           {/* Logo */}
           <Link href="/home" id="epermits-nav-logo" className="flex items-center gap-4 flex-shrink-0">
-            <div className="w-14 h-14 relative flex-shrink-0">
+            <div className="w-16 h-16 relative flex-shrink-0">
               <Image
                 src="/dhsud-logo.png"
                 alt="DHSUD Official Logo"
@@ -58,122 +61,119 @@ export default function ePermitsPage() {
               />
             </div>
             <div className="leading-tight">
-              <p className="text-sm font-bold text-gray-500 uppercase tracking-wide">
+              <p className="text-base font-bold text-gray-500 uppercase tracking-wide">
                 DHSUD
               </p>
-              <p className="text-xl font-extrabold text-[#1A3A8F]">
+              <p className="text-2xl font-extrabold text-[#1A3A8F]">
                 eServices Portal
               </p>
             </div>
-            <div className="w-px h-11 bg-gray-200 mx-2" />
-            <span className="text-3xl font-extrabold text-[#2563EB]">
+            <div className="w-px h-12 bg-gray-200 mx-2" />
+            <span className="text-4xl font-extrabold text-[#2563EB]">
               ePermits
             </span>
           </Link>
 
           {/* Nav links */}
           <nav
-            className="hidden lg:flex items-center gap-2 flex-1 justify-end mr-4"
+            className="hidden lg:flex items-center gap-2 ml-auto"
             aria-label="ePermits navigation"
           >
             <Link
               href="/home"
               id="epermits-nav-home"
-              className="px-5 py-2 text-sm text-gray-600 hover:text-[#1A3A8F] transition-colors font-medium"
+              className="px-6 py-3 text-base text-gray-600 hover:text-[#1A3A8F] transition-colors font-medium"
             >
               Home
             </Link>
             <Link
               href="/epermits#about"
               id="epermits-nav-about"
-              className="px-5 py-2 text-sm text-gray-600 hover:text-[#1A3A8F] transition-colors font-medium"
+              className="px-6 py-3 text-base text-gray-600 hover:text-[#1A3A8F] transition-colors font-medium"
             >
               About ePermits
             </Link>
             <Link
               href="/epermits#requirements"
               id="epermits-nav-requirements"
-              className="px-5 py-2 text-sm text-gray-600 hover:text-[#1A3A8F] transition-colors font-medium"
+              className="px-6 py-3 text-base text-gray-600 hover:text-[#1A3A8F] transition-colors font-medium"
             >
               Requirements
             </Link>
             <Link
               href="/help"
               id="epermits-nav-help"
-              className="px-5 py-2 text-sm text-gray-600 hover:text-[#1A3A8F] transition-colors font-medium"
+              className="px-6 py-3 text-base text-gray-600 hover:text-[#1A3A8F] transition-colors font-medium"
             >
               Help
             </Link>
           </nav>
-
-          {/* Auth buttons */}
-          <AuthButtons className="ml-auto" variant="rounded" />
         </div>
       </header>
 
       {/* ── HERO SECTION ── */}
       <section className="bg-[#EFF6FF] flex-1 relative">
         {/* Breadcrumb */}
-        <div className="max-w-[1600px] mx-auto px-8 xl:px-16 pt-5">
-          <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm text-gray-500">
+        <div className="max-w-[1600px] mx-auto px-8 xl:px-0 pt-5">
+          <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-base text-gray-500">
             <Link href="/home" id="breadcrumb-home" className="flex items-center gap-1 hover:text-[#1A3A8F] transition-colors">
-              <Home className="w-3.5 h-3.5" />
+              <Home className="w-4 h-4" />
               <span>Home</span>
             </Link>
-            <ChevronRight className="w-3.5 h-3.5 text-gray-400" />
+            <ChevronRight className="w-4 h-4 text-gray-400" />
             <Link href="/home" id="breadcrumb-services" className="hover:text-[#1A3A8F] transition-colors">Services</Link>
-            <ChevronRight className="w-3.5 h-3.5 text-gray-400" />
+            <ChevronRight className="w-4 h-4 text-gray-400" />
             <span className="text-[#1A3A8F] font-semibold">ePermits</span>
           </nav>
         </div>
 
-        <div className="max-w-[1600px] mx-auto px-8 xl:px-16 py-14 flex flex-col lg:flex-row items-center gap-16 min-h-[520px]">
+        <div className="max-w-[1600px] mx-auto px-10 xl:px-1 py-14 flex flex-col lg:flex-row items-center gap-16 min-h-[520px]">
           {/* Left */}
-          <div className="flex-1 max-w-xl z-10">
-            <h1 className="text-4xl lg:text-5xl xl:text-6xl font-extrabold text-gray-900 leading-[1.1] mb-4">
+          <div className="flex-1 z-10">
+            <h1 className="text-4xl lg:text-4xl xl:text-5xl font-extrabold text-gray-900 leading-[1.1] mb-4">
               Apply for your permits and track your applications online.
             </h1>
-            <p className="text-lg font-bold text-[#1A3A8F] mb-3">
+            <p className="text-lg font-bold text-[#000000] mb-3">
               Fast. Transparent. Convenient.
             </p>
-            <p className="text-gray-600 mb-8 leading-relaxed text-sm max-w-md">
+            <p className="text-gray-600 mb-8 leading-relaxed text-base max-w-md">
               ePermits is a service under the DHSUD eServices Portal that allows
               you to apply and track the status of your permit applications online.
             </p>
 
-            {/* Row 1: Apply + Track Status */}
+            {/* Row 1: Login + Register */}
             <div className="flex items-center gap-3 mb-3">
-              <Link
-                href="/login?tab=register"
-                id="epermits-apply-btn"
-                className="px-8 py-3 bg-[#1A3A8F] text-white font-bold rounded-lg hover:bg-[#0F2461] transition-all shadow-md hover:shadow-lg hover:-translate-y-0.5 text-sm"
+              <button
+                onClick={() => setAuthTab("login")}
+                id="epermits-login-btn"
+                className="px-10 py-4 text-[#1A3A8F] font-bold border-2 border-[#1A3A8F] rounded-lg hover:bg-[#EFF6FF] transition-all text-base"
               >
-                Apply
-              </Link>
-              <Link
-                href="/login"
-                id="epermits-track-btn"
-                className="px-8 py-3 text-[#1A3A8F] font-bold border-2 border-[#1A3A8F] rounded-lg hover:bg-[#EFF6FF] transition-all text-sm"
+                Login
+              </button>
+              <button
+                onClick={() => setAuthTab("register")}
+                id="epermits-register-btn"
+                className="px-10 py-4 bg-[#1A3A8F] text-white font-bold rounded-lg hover:bg-[#0F2461] transition-all shadow-md hover:shadow-lg hover:-translate-y-0.5 text-base"
               >
-                Track Status
-              </Link>
+                Register
+              </button>
             </div>
 
             {/* Row 2: BHDP Calculator */}
-            <div className="flex items-center gap-3 mb-3">
+            <div className="w-full mb-3">
               <Link
                 href="/bhdp-calculator"
                 id="epermits-bhdp-btn"
-                className="inline-flex items-center gap-2.5 px-8 py-3 bg-[#F5A623] text-white font-bold rounded-lg hover:bg-[#E09510] transition-all shadow-md hover:shadow-lg hover:-translate-y-0.5 text-sm w-full sm:w-[270px] justify-center"
+                className="inline-flex items-center justify-center gap-2 px-10 py-4 bg-[#F5A623] text-black font-bold rounded-lg hover:bg-[#E09510] transition-all shadow-md hover:shadow-lg hover:-translate-y-0.5 text-base w-71"
               >
-                <Grid2X2 className="w-4 h-4" />
+                <Image src="/calculator.png" alt="BHDP Calculator" width={20} height={20} className="object-contain" />
                 BHDP Calculator
               </Link>
             </div>
 
             {/* Info text */}
-            <p className="flex items-center gap-1.5 text-xs text-[#2563EB] font-medium">
-              <Info className="w-3.5 h-3.5 flex-shrink-0" />
+            <p className="flex items-center gap-1.5 text-sm text-[#d63523] font-medium">
+              <Info className="w-4 h-4 flex-shrink-0" />
               Compute BHDP fees instantly, even without logging in.
             </p>
           </div>
@@ -219,6 +219,10 @@ export default function ePermitsPage() {
           </div>
         </div> */}
       </section>
+
+      {authTab && (
+        <AuthModal onClose={() => setAuthTab(null)} initialTab={authTab} />
+      )}
     </div>
   );
 }

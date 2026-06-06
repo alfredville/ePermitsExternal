@@ -12,6 +12,7 @@ export type ApplicationType =
 export type ApplicationStatus =
   | "Draft"
   | "For Payment"
+  | "Paid"
   | "Received"
   | "Ongoing Evaluation"
   | "Ongoing Inspection"
@@ -75,6 +76,7 @@ export interface Payment {
   valid_until?: string;
   status: PaymentStatus;
   payment_method?: string;
+  proof_of_payment?: string;
 }
 
 export interface ApplicationTimeline {

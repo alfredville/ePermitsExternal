@@ -283,7 +283,7 @@ export default function Step2Page() {
                             {row.status}
                           </span>
                           {row.status === "Incorrect File" && (
-                            <p className="text-[10px] text-gray-400">Must be a valid PDF or image file</p>
+                            <p className="text-xs text-gray-400">Must be a valid PDF or image file</p>
                           )}
                         </div>
                       </div>
