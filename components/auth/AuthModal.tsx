@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { useToast } from "@/components/ui/ToastProvider";
 
-type ActiveTab = "login" | "register" | "check-email";
+type ActiveTab = "login" | "register" | "check-email" | "forgot-password";
 
 interface AuthModalProps {
   /** Called when the user clicks the backdrop or close button. If omitted, no close UI is shown (standalone page mode). */
@@ -68,6 +68,12 @@ function AuthContent({ onClose, initialTab = "login" }: AuthModalProps) {
   const [regErrors, setRegErrors] = useState<Record<string, string>>({});
   const [registeredEmail, setRegisteredEmail] = useState("");
 
+  // Forgot password state
+  const [forgotEmail, setForgotEmail] = useState("");
+  const [forgotLoading, setForgotLoading] = useState(false);
+  const [forgotSent, setForgotSent] = useState(false);
+  const [forgotError, setForgotError] = useState("");
+
   const handleResend = async () => {
     if (resendCooldown > 0 || resendLoading) return;
     setResendLoading(true);
@@ -96,6 +102,37 @@ function AuthContent({ onClose, initialTab = "login" }: AuthModalProps) {
       setResendMsg({ type: "error", text: "Network error. Please check your connection." });
     }
     setResendLoading(false);
+  };
+
+  const handleForgotPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!forgotEmail) { setForgotError("Email is required"); return; }
+
+    setForgotLoading(true);
+    setForgotError("");
+    setForgotSent(false);
+
+    try {
+      const siteUrl = window.location.origin;
+      const res = await fetch("/api/auth/forgot-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: forgotEmail,
+          redirectUrl: `${siteUrl}/reset-password`,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        setForgotError(json.error || "Failed to send reset link.");
+      } else {
+        setForgotSent(true);
+      }
+    } catch {
+      setForgotError("Network error. Please check your connection.");
+    } finally {
+      setForgotLoading(false);
+    }
   };
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -137,8 +174,8 @@ function AuthContent({ onClose, initialTab = "login" }: AuthModalProps) {
       if (userId || userEmail) {
         setStoredUser({ id: userId, email: userEmail, full_name: userFullName });
       }
-      showToast("success", "Welcome back!", "Redirecting to your dashboard...");
-      router.push("/dashboard");
+      showToast("success", "Welcome back!", "Redirecting...");
+      router.push(verified ? "/epermits" : "/dashboard");
     } catch (err: any) {
       showToast("error", "Login Failed", err.message);
     } finally {
@@ -248,7 +285,7 @@ function AuthContent({ onClose, initialTab = "login" }: AuthModalProps) {
             error={loginErrors.password} required id="login-password"
           />
           <div className="text-right">
-            <button type="button" className="text-sm text-[#2563EB] hover:underline font-medium">
+            <button type="button" onClick={() => { setActiveTab("forgot-password"); setForgotEmail(loginEmail); setForgotError(""); setForgotSent(false); }} className="text-sm text-[#2563EB] hover:underline font-medium cursor-pointer">
               Forgot password?
             </button>
           </div>
@@ -377,6 +414,73 @@ function AuthContent({ onClose, initialTab = "login" }: AuthModalProps) {
         >
           ← Back to Login
         </button>
+      </div>
+
+      {/* ── FORGOT PASSWORD PANEL ── */}
+      <div style={{ display: activeTab === "forgot-password" ? "block" : "none" }} className="p-8 lg:p-10">
+        <div className="mb-6">
+          <h2 className="text-2xl font-extrabold text-gray-900 mb-1">Forgot Password</h2>
+          <p className="text-gray-500 text-sm">Enter your email to receive a password reset link.</p>
+        </div>
+
+        {forgotSent ? (
+          <>
+            <div className="flex items-center gap-3 px-4 py-3 mb-4 bg-green-50 border border-green-100 rounded-xl">
+              <CheckCircle className="w-5 h-5 text-green-600 flex-shrink-0" />
+              <p className="text-sm font-medium text-green-800">
+                Reset link sent! Check your email inbox.
+              </p>
+            </div>
+            <button
+              onClick={() => { setActiveTab("login"); setForgotSent(false); setForgotEmail(""); }}
+              className="w-full py-3 px-4 rounded-xl border-2 border-[#1A3A8F] text-[#1A3A8F] font-semibold text-sm hover:bg-[#1A3A8F] hover:text-white transition-colors cursor-pointer"
+            >
+              Back to Login
+            </button>
+          </>
+        ) : (
+          <form onSubmit={handleForgotPassword} className="space-y-4">
+            {forgotError && (
+              <div className="flex items-center gap-2 px-4 py-3 bg-red-50 border border-red-100 rounded-xl">
+                <AlertCircle className="w-4 h-4 text-red-500 flex-shrink-0" />
+                <p className="text-sm text-red-700">{forgotError}</p>
+              </div>
+            )}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1" htmlFor="forgot-email">
+                Email Address
+              </label>
+              <div className="relative">
+                <input
+                  id="forgot-email"
+                  type="email"
+                  placeholder="Enter your email"
+                  value={forgotEmail}
+                  onChange={(e) => setForgotEmail(e.target.value)}
+                  className="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#1A3A8F] focus:border-transparent"
+                  required
+                />
+                <Mail className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              </div>
+            </div>
+            <button
+              type="submit"
+              disabled={forgotLoading}
+              className="w-full py-4 px-5 rounded-xl bg-[#1A3A8F] text-white font-semibold text-base hover:bg-[#0F2461] transition-colors disabled:opacity-60 cursor-pointer"
+            >
+              {forgotLoading ? "Sending..." : "Send Reset Link"}
+            </button>
+          </form>
+        )}
+
+        {!forgotSent && (
+          <p className="mt-6 text-sm text-center text-gray-500">
+            Remember your password?{" "}
+            <button onClick={() => { setActiveTab("login"); setForgotError(""); }} className="text-[#2563EB] font-semibold hover:underline cursor-pointer">
+              Login here
+            </button>
+          </p>
+        )}
       </div>
     </div>
   );
