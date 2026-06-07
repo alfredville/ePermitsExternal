@@ -374,7 +374,6 @@ export default function DashboardPage() {
                 { label: "Project Name", value: viewApp.project_name },
                 { label: "Project Location", value: viewApp.project_location },
                 { label: "Date Submitted", value: viewApp.status === "Draft" ? "—" : fmt(viewApp.date_submitted || viewApp.created_at) },
-                { label: "With OIAS", value: viewApp.with_oias ? "Yes" : "No" },
               ].map((item, i) => (
                 <div key={i} className="grid grid-cols-3 gap-4 border-b border-gray-50 pb-3 last:border-0 last:pb-0">
                   <span className="text-sm font-medium text-gray-500">{item.label}</span>

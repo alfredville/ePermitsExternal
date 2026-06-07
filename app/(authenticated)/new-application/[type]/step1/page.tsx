@@ -211,29 +211,6 @@ export default function Step1Page() {
               />
             </div>
 
-            <label className="flex items-center gap-3 mt-4 cursor-pointer select-none">
-              <div className="relative flex-shrink-0">
-                <input
-                  type="checkbox"
-                  checked={formState.withOias}
-                  onChange={(e) => updateForm({ withOias: e.target.checked })}
-                  className="sr-only"
-                  id="with-oias"
-                />
-                <div
-                  className={`w-5 h-5 rounded flex items-center justify-center border-2 transition-colors ${
-                    formState.withOias ? "bg-[#1A3A8F] border-[#1A3A8F]" : "bg-white border-gray-300"
-                  }`}
-                >
-                  {formState.withOias && (
-                    <svg className="w-3 h-3 text-white" fill="none" stroke="currentColor" strokeWidth={3} viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                    </svg>
-                  )}
-                </div>
-              </div>
-              <span className="text-sm font-medium text-gray-700">With OIAS</span>
-            </label>
           </div>
 
           {/* Footer */}

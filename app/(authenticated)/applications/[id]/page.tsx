@@ -229,7 +229,6 @@ export default function ApplicationDetailPage() {
                 { label: "Email Address", value: app.email_address },
                 { label: "Project Name", value: app.project_name },
                 { label: "Project Location", value: app.project_location },
-                { label: "With OIAS", value: app.with_oias ? "Yes" : "No" },
               ].map((item, i) => (
                 <div key={i} className="grid grid-cols-3 gap-4 border-b border-gray-50 pb-3 last:border-0 last:pb-0">
                   <span className="text-sm font-medium text-gray-500">{item.label}</span>
