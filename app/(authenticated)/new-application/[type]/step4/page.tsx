@@ -11,8 +11,8 @@ import { useApplicationForm } from "@/context/ApplicationFormContext";
 import { Stepper } from "@/components/ui/Stepper";
 import { usePageTitle } from "@/context/PageTitleContext";
 import { useToast } from "@/components/ui/ToastProvider";
-import { formatCurrency } from "@/lib/utils";
-import type { Application, Payment } from "@/lib/types";
+import { formatCurrency, amountToWords } from "@/lib/utils";
+import type { Application, Payment, OrderOfPayment } from "@/lib/types";
 import { apiFetch } from "@/lib/apiClient";
 import { useAuth } from "@/hooks/useAuth";
 
@@ -32,6 +32,8 @@ export default function Step4Page() {
 
   const [app, setApp] = useState<Application | null>(null);
   const [payment, setPayment] = useState<Payment | null>(null);
+  const [orderOfPayment, setOrderOfPayment] = useState<OrderOfPayment | null>(null);
+  const [loadingOP, setLoadingOP] = useState(true);
   const [uploading, setUploading] = useState(false);
   const [uploaded, setUploaded] = useState(false);
   const [uploadedFileName, setUploadedFileName] = useState<string>("");
@@ -63,6 +65,7 @@ export default function Step4Page() {
   useEffect(() => {
     if (!formState.applicationId) return;
     const fetchData = async () => {
+      setLoadingOP(true);
       try {
         const [appRes, payRes] = await Promise.all([
           apiFetch(`/application/${formState.applicationId}`),
@@ -85,8 +88,20 @@ export default function Step4Page() {
             }
           }
         }
+
+        // Fetch Order of Payment receipt data
+        try {
+          const opRes = await apiFetch(`/payment/order-of-payment/${formState.applicationId}`);
+          if (opRes.ok) {
+            setOrderOfPayment(await opRes.json());
+          }
+        } catch (opErr) {
+          console.error("Error fetching order-of-payment", opErr);
+        }
       } catch (e) {
         console.error("Error fetching step4 data", e);
+      } finally {
+        setLoadingOP(false);
       }
     };
     fetchData();
@@ -184,22 +199,94 @@ export default function Step4Page() {
 
       {/* Two-column: Order of Payment + Right side */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-        {/* Order of Payment */}
-        <div className="bg-white border border-gray-200 rounded-xl p-6">
-          <h3 className="text-lg font-extrabold text-gray-900 mb-5">Order of Payment</h3>
-          <div className="space-y-4">
-            {[
-              { label: "Reference No.", value: payment?.reference_no || app?.reference_no || "—" },
-              { label: "Amount Due", value: payment ? formatCurrency(payment.amount) : "₱700.00" },
-              { label: "Date Issued", value: fmt(payment?.date_issued || new Date().toISOString()) },
-              { label: "Valid Until", value: fmt(payment?.valid_until || new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString()) },
-            ].map(({ label, value }) => (
-              <div key={label} className="flex items-center justify-between">
-                <span className="text-sm text-gray-500">{label}</span>
-                <span className="text-sm font-semibold text-gray-800">{value}</span>
-              </div>
-            ))}
+        {/* Order of Payment Receipt */}
+        <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
+          <div className="px-6 pt-6 pb-2">
+            <h3 className="text-lg font-extrabold text-gray-900">Order of Payment</h3>
           </div>
+
+          {loadingOP ? (
+            <div className="px-6 py-8 space-y-3">
+              {Array.from({ length: 7 }).map((_, i) => (
+                <div key={i} className="h-5 bg-gray-100 rounded animate-pulse" style={{ width: `${70 + Math.random() * 30}%` }} />
+              ))}
+            </div>
+          ) : orderOfPayment ? (
+            <div className="px-6 py-5">
+              <div className="space-y-3">
+                {[
+                  { label: "Date", value: fmt(orderOfPayment.date) },
+                  { label: "Fund Cluster", value: orderOfPayment.fund_cluster || "—" },
+                  { label: "Reference No.", value: orderOfPayment.reference_no || "—" },
+                ].map(({ label, value }) => (
+                  <div key={label} className="flex items-center justify-between border-b border-dashed border-gray-200 pb-2">
+                    <span className="text-sm text-gray-500 font-medium">{label}</span>
+                    <span className="text-sm font-semibold text-gray-800">{value}</span>
+                  </div>
+                ))}
+
+                {/* Divider */}
+                <div className="border-t border-gray-300 my-1" />
+
+                {[
+                  { label: "Name of Payor", value: orderOfPayment.name_of_payor || "—" },
+                  { label: "Address", value: orderOfPayment.address || "—" },
+                ].map(({ label, value }) => (
+                  <div key={label} className="flex items-start justify-between border-b border-dashed border-gray-200 pb-2">
+                    <span className="text-sm text-gray-500 font-medium flex-shrink-0">{label}</span>
+                    <span className="text-sm font-semibold text-gray-800 text-right ml-4">{value}</span>
+                  </div>
+                ))}
+
+                {/* Divider */}
+                <div className="border-t border-gray-300 my-1" />
+
+                {/* Amount in words */}
+                <div className="bg-blue-50 border border-blue-100 rounded-lg px-4 py-3">
+                  <p className="text-xs text-gray-500 font-medium mb-1">Amount in Words</p>
+                  <p className="text-sm font-bold text-[#1A3A8F] leading-snug">
+                    {amountToWords(orderOfPayment.amount_in_figures)}
+                  </p>
+                </div>
+
+                {/* Amount in figures */}
+                <div className="flex items-center justify-between border-b border-dashed border-gray-200 pb-2">
+                  <span className="text-sm text-gray-500 font-medium">Amount</span>
+                  <span className="text-base font-extrabold text-[#1A3A8F]">
+                    {formatCurrency(orderOfPayment.amount_in_figures)}
+                  </span>
+                </div>
+
+                {[
+                  { label: "Purpose", value: orderOfPayment.purpose || "—" },
+                  { label: "per Bill No.", value: orderOfPayment.per_bill_no || "—" },
+                  { label: "Name of Bank", value: orderOfPayment.name_of_bank || "—" },
+                ].map(({ label, value }) => (
+                  <div key={label} className="flex items-start justify-between border-b border-dashed border-gray-200 pb-2 last:border-0 last:pb-0">
+                    <span className="text-sm text-gray-500 font-medium flex-shrink-0">{label}</span>
+                    <span className="text-sm font-semibold text-gray-800 text-right ml-4">{value}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : (
+            /* Fallback: use payment data if order-of-payment endpoint returned nothing */
+            <div className="px-6 py-5">
+              <div className="space-y-3">
+                {[
+                  { label: "Reference No.", value: payment?.reference_no || app?.reference_no || "—" },
+                  { label: "Amount Due", value: payment ? formatCurrency(payment.amount) : "₱700.00" },
+                  { label: "Date Issued", value: fmt(payment?.date_issued || new Date().toISOString()) },
+                  { label: "Valid Until", value: fmt(payment?.valid_until || new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString()) },
+                ].map(({ label, value }) => (
+                  <div key={label} className="flex items-center justify-between border-b border-dashed border-gray-200 pb-2 last:border-0 last:pb-0">
+                    <span className="text-sm text-gray-500 font-medium">{label}</span>
+                    <span className="text-sm font-semibold text-gray-800">{value}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Right column: QR + Upload */}

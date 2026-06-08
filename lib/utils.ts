@@ -81,3 +81,36 @@ export function truncate(str: string, length: number): string {
   if (str.length <= length) return str;
   return str.slice(0, length) + "...";
 }
+
+/** Convert a number to words (up to millions) for the amount-in-words line. */
+export function amountToWords(n: number): string {
+  if (n === 0) return "Zero Pesos Only";
+
+  const ones = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven",
+    "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen",
+    "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen"];
+  const tens = ["", "", "Twenty", "Thirty", "Forty", "Fifty",
+    "Sixty", "Seventy", "Eighty", "Ninety"];
+
+  function below100(num: number): string {
+    if (num < 20) return ones[num];
+    return tens[Math.floor(num / 10)] + (num % 10 ? " " + ones[num % 10] : "");
+  }
+
+  function below1000(num: number): string {
+    if (num < 100) return below100(num);
+    return ones[Math.floor(num / 100)] + " Hundred" + (num % 100 ? " " + below100(num % 100) : "");
+  }
+
+  const intPart = Math.floor(n);
+  const centsPart = Math.round((n - intPart) * 100);
+
+  let words = "";
+  if (intPart >= 1_000_000) words += below1000(Math.floor(intPart / 1_000_000)) + " Million ";
+  if (intPart % 1_000_000 >= 1_000) words += below1000(Math.floor((intPart % 1_000_000) / 1_000)) + " Thousand ";
+  if (intPart % 1_000 > 0) words += below1000(intPart % 1_000);
+
+  words = words.trim() + " Pesos";
+  if (centsPart > 0) words += " and " + below100(centsPart) + " Centavos";
+  return words + " Only";
+}

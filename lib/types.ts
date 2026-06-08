@@ -80,6 +80,18 @@ export interface Payment {
   proof_of_payment?: string;
 }
 
+export interface OrderOfPayment {
+  date: string;
+  fund_cluster: string;
+  name_of_payor: string;
+  address: string;
+  amount_in_figures: number;
+  purpose: string;
+  per_bill_no: string;
+  name_of_bank: string;
+  reference_no: string;
+}
+
 export interface ApplicationTimeline {
   id: string;
   application_id: string;
