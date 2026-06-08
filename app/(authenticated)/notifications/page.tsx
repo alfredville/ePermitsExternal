@@ -73,13 +73,13 @@ export default function NotificationsPage() {
 
       if (!app) { setLoadingDetails(false); return; }
 
-      if (app.status === "Draft") {
+      if (app.status === "Draft" || app.status === "Paid") {
         try {
           const url = await generateApplicationPdfBlobUrl(app);
           if (!cancelled) setPdfPreviewUrl(url);
         } catch { /* ignore */ }
         setSelectedPayment(null);
-      } else if (app.status === "For Payment" || app.status === "Paid") {
+      } else if (app.status === "For Payment") {
         const payRes = await apiFetch(`/payment/${selected.application_id}`);
         if (cancelled) return;
         let pay: Payment | null = null;
@@ -251,13 +251,7 @@ export default function NotificationsPage() {
             <h3 className="font-extrabold text-gray-900 mb-5">Details / Result</h3>
             {selected ? (
               <div className="flex flex-col items-center text-center">
-                {selectedApp?.status === "Draft" && pdfPreviewUrl ? (
-                  <div className="w-full">
-                    <div className="border border-gray-200 rounded-xl overflow-hidden">
-                      <PdfPreview blobUrl={pdfPreviewUrl} />
-                    </div>
-                  </div>
-                ) : (selectedApp?.status === "For Payment" || selectedApp?.status === "Paid") && pdfPreviewUrl ? (
+                {pdfPreviewUrl ? (
                   <div className="w-full">
                     <div className="border border-gray-200 rounded-xl overflow-hidden">
                       <PdfPreview blobUrl={pdfPreviewUrl} />

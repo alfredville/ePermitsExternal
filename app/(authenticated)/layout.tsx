@@ -50,18 +50,11 @@ function NotificationAware({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen bg-[#F5F7FA]">
-      {/* ── Full-width dark page title bar ── */}
-      <div className="fixed top-0 left-0 right-0 z-50 h-[72px] bg-[#0F2461] flex items-center px-10">
-        <h1 className="text-white font-extrabold text-lg uppercase tracking-[0.18em]">
-          {title}
-        </h1>
-      </div>
-
       {/* ── Sidebar ── */}
       <Sidebar unreadCount={unreadCount} />
 
       {/* ── TopNav ── */}
-      <header className="fixed top-[72px] left-0 lg:left-[300px] right-0 h-[90px] z-30 bg-white border-b border-gray-200 flex items-center px-10 gap-4">
+      <header className="fixed top-0 left-0 lg:left-[300px] right-0 h-[90px] z-30 bg-white border-b border-gray-200 flex items-center px-10 gap-4">
         {/* Mobile spacer */}
         <div className="lg:hidden w-12" />
 
@@ -103,7 +96,7 @@ function NotificationAware({ children }: { children: React.ReactNode }) {
       </header>
 
       {/* ── Main content ── */}
-      <main className="lg:pl-[300px] pt-[162px] min-h-screen">
+      <main className="lg:pl-[300px] pt-[90px] min-h-screen">
         {children}
       </main>
     </div>

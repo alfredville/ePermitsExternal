@@ -200,10 +200,11 @@ export default function Step4Page() {
       {/* Two-column: Order of Payment + Right side */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
         {/* Order of Payment Receipt */}
-        <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
+        <div className="bg-white border border-gray-200 rounded-xl overflow-hidden flex flex-col">
           <div className="px-6 pt-6 pb-2">
             <h3 className="text-lg font-extrabold text-gray-900">Order of Payment</h3>
           </div>
+          <div className="overflow-y-auto flex-1 max-h-[600px]">
 
           {loadingOP ? (
             <div className="px-6 py-8 space-y-3">
@@ -301,36 +302,40 @@ export default function Step4Page() {
               </div>
             </div>
           )}
+          </div>
         </div>
 
         {/* Right column: QR + Upload */}
         <div className="flex flex-col gap-4">
           {/* Scan to Pay via LinkBiz */}
-          <div className="bg-white border border-gray-200 rounded-xl p-6 flex flex-col items-center justify-center gap-3">
-            <p className="text-sm font-semibold text-gray-700">Scan to Pay via LinkBiz</p>
-            <div className="w-36 h-36 relative">
-              <Image
-                src="/linkbizportal.png"
-                alt="LinkBiz Portal Logo"
-                fill
-                className="object-contain"
-                onError={(e) => {
-                  (e.target as HTMLImageElement).style.display = "none";
-                }}
-              />
-              <a href="https://www.lbp-eservices.com/egps/portal/Merchants.jsp" target="_blank" rel="noopener noreferrer" className="w-36 h-36 bg-gray-100 rounded-lg flex items-center justify-center border-2 border-dashed border-gray-300 hover:border-[#1A3A8F] transition-colors">
-                <span className="text-xs text-gray-400 text-center px-2">LinkBiz Portal</span>
-              </a>
+          <div className="bg-white border border-gray-200 rounded-xl px-5 pb-5 pt-5 flex flex-col items-center gap-1 flex-1">
+            <div className="flex-1 flex flex-col items-center justify-center w-full h-full">
+              <p className="text-sm font-semibold text-gray-700 mb-2">Scan to Pay</p>
+              <div className="w-80 h-80 relative">
+                <Image
+                  src="/linkbizportal.png"
+                  alt="LinkBiz Portal Logo"
+                  fill
+                  className="object-contain"
+                  onError={(e) => {
+                    (e.target as HTMLImageElement).style.display = "none";
+                  }}
+                />
+                <a href="https://www.lbp-eservices.com/egps/portal/Merchants.jsp" target="_blank" rel="noopener noreferrer" className="w-full h-full bg-gray-100 rounded-lg flex items-center justify-center border-2 border-dashed border-gray-300 hover:border-[#1A3A8F] transition-colors">
+                  <span className="text-xs text-gray-400 text-center px-2">LinkBiz Portal</span>
+                </a>
+              </div>
             </div>
 
-            <a href="https://www.lbp-eservices.com/egps/portal/Merchants.jsp" target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-[#1A3A8F] hover:underline">
-              or go to LinkBiz Portal →
-            </a>
+            {/* <a href="https://www.lbp-eservices.com/egps/portal/Merchants.jsp" target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-[#1A3A8F] hover:underline">
+              Go to LinkBiz Portal
+            </a> */}
 
             {/* Pay Now button */}
             <button
               onClick={() => window.open("https://www.lbp-eservices.com/egps/portal/Merchants.jsp", "_blank")}
-              className="w-full py-3 font-bold text-white bg-green-600 rounded-xl hover:bg-green-700 transition-colors"
+              className="w-full py-3 font-bold text-[#1A3A8F] rounded-xl hover:opacity-80 transition-opacity"
+              style={{ backgroundColor: "#bcd6e8" }}
             >
               Pay Now
             </button>
@@ -355,15 +360,13 @@ export default function Step4Page() {
               {uploading ? "Uploading..." : "Upload Proof of Payment"}
             </button>
           </div>
+          <div className="bg-blue-50 border border-blue-200 rounded-xl px-5 py-4 flex items-start gap-3">
+            <Info className="w-5 h-5 text-blue-500 flex-shrink-0 mt-0.5" />
+            <p className="text-sm text-blue-700">
+              Upload your proof of payment (PDF or image). Once verified, you will receive a notification confirming your payment.
+            </p>
+          </div>
         </div>
-      </div>
-
-      {/* Info banner */}
-      <div className="bg-blue-50 border border-blue-200 rounded-xl px-5 py-4 flex items-start gap-3">
-        <Info className="w-5 h-5 text-blue-500 flex-shrink-0 mt-0.5" />
-        <p className="text-sm text-blue-700">
-          Upload your proof of payment (PDF or image). Once verified, you will receive a notification confirming your payment.
-        </p>
       </div>
 
       {/* Success Modal */}

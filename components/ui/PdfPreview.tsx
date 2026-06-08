@@ -12,10 +12,10 @@ export default function PdfPreview({ blobUrl, className = "" }: PdfPreviewProps)
 
   // Append hash parameters to hide the browser's native PDF UI.
   // This makes it look like a clean canvas but renders instantly via the browser's highly optimized native engine.
-  const viewerUrl = `${blobUrl}#toolbar=0&navpanes=0&scrollbar=0&view=FitH`;
+  const viewerUrl = `${blobUrl}#toolbar=0&navpanes=0&view=FitH`;
 
   return (
-    <div className={`relative overflow-hidden bg-gray-100 ${className}`} style={{ aspectRatio: "210/297", maxHeight: "70vh" }}>
+    <div className={`relative overflow-hidden bg-gray-100 w-full ${className}`} style={{ height: "75vh" }}>
       {!loaded && (
         <div className="absolute inset-0 flex items-center justify-center text-gray-400">
           <svg className="w-8 h-8 animate-spin" fill="none" viewBox="0 0 24 24">

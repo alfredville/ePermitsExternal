@@ -116,21 +116,21 @@ export function Sidebar({ unreadCount = 0 }: { unreadCount?: number }) {
   return (
     <>
       {/* Desktop */}
-      <aside className="hidden lg:flex flex-col fixed top-[72px] left-0 bottom-0 w-[300px] bg-white border-r border-gray-200 z-40">
+      <aside className="hidden lg:flex flex-col fixed top-0 left-0 bottom-0 w-[300px] bg-white border-r border-gray-200 z-40">
         <Inner />
       </aside>
 
       {/* Mobile toggle */}
       <button
-        className="lg:hidden fixed top-[78px] left-3 z-50 bg-white border border-gray-200 p-3 rounded-xl shadow-sm"
+        className="lg:hidden fixed top-[21px] left-3 z-50 bg-white border border-gray-200 p-3 rounded-xl shadow-sm"
         onClick={() => setOpen(!open)}
       >
         {open ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
       </button>
 
-      {open && <div className="lg:hidden fixed inset-0 bg-black/40 z-40 top-[72px]" onClick={() => setOpen(false)} />}
+      {open && <div className="lg:hidden fixed inset-0 bg-black/40 z-40 top-0" onClick={() => setOpen(false)} />}
 
-      <aside className={`lg:hidden fixed top-[72px] left-0 bottom-0 w-[300px] bg-white border-r border-gray-200 z-50 transition-transform duration-200 ${open ? "translate-x-0" : "-translate-x-full"}`}>
+      <aside className={`lg:hidden fixed top-0 left-0 bottom-0 w-[300px] bg-white border-r border-gray-200 z-50 transition-transform duration-200 ${open ? "translate-x-0" : "-translate-x-full"}`}>
         <Inner />
       </aside>
     </>

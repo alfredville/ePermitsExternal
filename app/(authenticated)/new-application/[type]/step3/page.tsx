@@ -29,7 +29,6 @@ export default function Step3Page() {
   const [loading, setLoading] = useState(false);
 
   const applicationType = SLUG_TO_APPLICATION_TYPE[type as string];
-  const isDevPermit = applicationType === "Development Permit";
 
   const handleSubmit = async () => {
     if (!certified) return;
@@ -48,14 +47,11 @@ export default function Step3Page() {
         region: formState.region,
         status: "For Payment",
         date_submitted: new Date().toISOString(),
+        project_classification: formState.projectClassification,
+        name_of_owner: formState.nameOfOwner,
+        name_of_developer: formState.nameOfDeveloper,
+        principal_address: formState.principalAddress,
       };
-
-      if (isDevPermit) {
-        payload.project_classification = formState.projectClassification;
-        payload.name_of_owner = formState.nameOfOwner;
-        payload.name_of_developer = formState.nameOfDeveloper;
-        payload.principal_address = formState.principalAddress;
-      }
 
       // Update application status to "For Payment" with all form fields
       const updateRes = await apiFetch(`/application/${formState.applicationId}`, {
@@ -156,16 +152,13 @@ export default function Step3Page() {
         </div>
         <div className="px-6 py-4 space-y-3">
           {[
-            { label: "Application Type", value: formState.applicantType || "—" },
-            { label: "Applicant / Company", value: formState.companyName || formState.authorizedRepresentative || "—" },
+            { label: "Application Type", value: applicationType || "—" },
             { label: "Project Name", value: formState.projectName || "—" },
             { label: "Project Location", value: formState.projectLocation || "—" },
-            ...(isDevPermit ? [
-              { label: "Project Classification", value: formState.projectClassification || "—" },
-              { label: "Name of Owner", value: formState.nameOfOwner || "—" },
-              { label: "Name of Developer", value: formState.nameOfDeveloper || "—" },
-              { label: "Principal Address", value: formState.principalAddress || "—" },
-            ] : []),
+            { label: "Project Classification", value: formState.projectClassification || "—" },
+            { label: "Name of Owner", value: formState.nameOfOwner || "—" },
+            { label: "Name of Developer", value: formState.nameOfDeveloper || "—" },
+            { label: "Principal Address", value: formState.principalAddress || "—" },
             { label: "Date of Application", value: new Date().toLocaleDateString("en-PH", { year: "numeric", month: "long", day: "numeric" }) },
           ].map(({ label, value }) => (
             <div key={label} className="flex gap-8">
