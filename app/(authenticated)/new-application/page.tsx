@@ -43,7 +43,7 @@ const APP_TYPES: AppTypeEntry[] = [
   },
   {
     type: "Application for Balanced Housing",
-    icon: Home,
+    iconSrc: "/BH.svg",
     description: "Apply for balanced housing compliance requirements.",
     bg: "bg-[#06B6D4]", // Teal/Cyan
   },
