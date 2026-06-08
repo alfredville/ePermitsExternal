@@ -49,34 +49,34 @@ function fmtDate(iso: string): string {
 
 /** Convert a number to words (up to millions) for the amount-in-words line. */
 function amountToWords(n: number): string {
-  const ones = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine",
-    "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen",
-    "Seventeen", "Eighteen", "Nineteen"];
-  const tens = ["", "", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"];
+  if (n === 0) return "Zero Pesos Only";
 
-  function below1000(num: number): string {
-    if (num === 0) return "";
-    if (num < 20) return ones[num] + " ";
-    if (num < 100) return tens[Math.floor(num / 10)] + (num % 10 ? " " + ones[num % 10] : "") + " ";
-    return ones[Math.floor(num / 100)] + " Hundred " + below1000(num % 100);
+  const ones = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven",
+    "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen",
+    "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen"];
+  const tens = ["", "", "Twenty", "Thirty", "Forty", "Fifty",
+    "Sixty", "Seventy", "Eighty", "Ninety"];
+
+  function below100(num: number): string {
+    if (num < 20) return ones[num];
+    return tens[Math.floor(num / 10)] + (num % 10 ? " " + ones[num % 10] : "");
   }
 
-  if (n === 0) return "Zero Pesos Only";
+  function below1000(num: number): string {
+    if (num < 100) return below100(num);
+    return ones[Math.floor(num / 100)] + " Hundred" + (num % 100 ? " " + below100(num % 100) : "");
+  }
+
   const intPart = Math.floor(n);
   const centsPart = Math.round((n - intPart) * 100);
 
   let words = "";
-  if (intPart >= 1_000_000) {
-    words += below1000(Math.floor(intPart / 1_000_000)) + "Million ";
-  }
-  if (intPart >= 1_000) {
-    words += below1000(Math.floor((intPart % 1_000_000) / 1_000)) + "Thousand ";
-  }
-  words += below1000(intPart % 1_000);
+  if (intPart >= 1_000_000) words += below1000(Math.floor(intPart / 1_000_000)) + " Million ";
+  if (intPart % 1_000_000 >= 1_000) words += below1000(Math.floor((intPart % 1_000_000) / 1_000)) + " Thousand ";
+  if (intPart % 1_000 > 0) words += below1000(intPart % 1_000);
+
   words = words.trim() + " Pesos";
-  if (centsPart > 0) {
-    words += ` and ${below1000(centsPart).trim()} Centavos`;
-  }
+  if (centsPart > 0) words += " and " + below100(centsPart) + " Centavos";
   return words + " Only";
 }
 
