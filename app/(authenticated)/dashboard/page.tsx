@@ -25,22 +25,22 @@ const blueFilter = "invert(30%) sepia(87%) saturate(2311%) hue-rotate(208deg) br
 // Icons using the requested PNG files
 const icons = {
   total: (
-    <Image src="/docCheck.png" alt="Total Applications" width={64} height={64} className="object-contain" style={{ filter: blueFilter }} />
+    <Image src="/TotalApplications.svg" alt="Total Applications" width={128} height={128} className="object-contain" style={{ filter: blueFilter }} />
   ),
   payment: (
-    <Image src="/clock.png" alt="For Payment" width={64} height={64} className="object-contain" style={{ filter: blueFilter }} />
+    <Image src="/ForPayment.svg" alt="For Payment" width={128} height={128} className="object-contain" style={{ filter: blueFilter }} />
   ),
   evaluation: (
-    <Image src="/people.png" alt="Ongoing Evaluation" width={64} height={64} className="object-contain" style={{ filter: blueFilter }} />
+    <Image src="/OngoingEvaluation.svg" alt="Ongoing Evaluation" width={128} height={128} className="object-contain" />
   ),
   inspection: (
-    <Image src="/helmet.png" alt="Ongoing Inspection" width={64} height={64} className="object-contain" style={{ filter: blueFilter }} />
+    <Image src="/OngoingInspection.svg" alt="Ongoing Inspection" width={128} height={128} className="object-contain" style={{ filter: blueFilter }} />
   ),
   approval: (
-    <Image src="/stamp.png" alt="Ongoing Approval" width={64} height={64} className="object-contain" style={{ filter: blueFilter }} />
+    <Image src="/OngoingApproval.svg" alt="Ongoing Approval" width={128} height={128} className="object-contain" style={{ filter: blueFilter }} />
   ),
   released: (
-    <Image src="/check-mark.png" alt="Released" width={64} height={64} className="object-contain" style={{ filter: blueFilter }} />
+    <Image src="/Released.svg" alt="Released" width={128} height={128} className="object-contain" style={{ filter: blueFilter }} />
   ),
 };
 
