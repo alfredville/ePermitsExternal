@@ -18,6 +18,7 @@ import type { ApplicationType, Application, ApplicationTimeline } from "@/lib/ty
 import { APPLICATION_TYPE_SLUGS } from "@/lib/constants";
 import { apiFetch, downloadFile } from "@/lib/apiClient";
 import { generateApplicationPdf } from "@/lib/generateApplicationPdf";
+import { generateOrderOfPaymentPdf } from "@/lib/generateOrderOfPaymentPdf";
 
 const blueFilter = "invert(30%) sepia(87%) saturate(2311%) hue-rotate(208deg) brightness(97%) contrast(93%)";
 
@@ -73,6 +74,7 @@ export default function DashboardPage() {
   const [loadingDocs, setLoadingDocs] = useState(false);
   const [downloadingDoc, setDownloadingDoc] = useState<string | null>(null);
   const [downloadingAppForm, setDownloadingAppForm] = useState(false);
+  const [downloadingOP, setDownloadingOP] = useState(false);
 
   const handleView = async (app: Application) => {
     setViewOpen(true);
@@ -126,7 +128,18 @@ export default function DashboardPage() {
         setLoadingDocs(false);
       }
     } else if (action === "Download Order of Payment") {
-      showToast("success", "Downloading...", "Your receipt is being generated and downloaded.");
+      setDownloadingOP(true);
+      try {
+        const res = await apiFetch(`/payment/${viewApp.id}`);
+        if (!res.ok) throw new Error("Failed to fetch payment record");
+        const payment = await res.json();
+        await generateOrderOfPaymentPdf(payment, viewApp);
+      } catch (e) {
+        console.error("Failed to generate Order of Payment", e);
+        showToast("error", "Error", "Could not generate the Order of Payment.");
+      } finally {
+        setDownloadingOP(false);
+      }
     }
   };
 
@@ -328,18 +341,18 @@ export default function DashboardPage() {
                       <h3 className="font-extrabold text-gray-900 mb-4">Actions</h3>
                       <div className="space-y-3">
                         {[
-                          { icon: FileText, label: "View Application", color: "text-[#1A3A8F]", bg: "bg-blue-50" },
-                          { icon: Folder,   label: "View Documents Submitted",   color: "text-blue-600",  bg: "bg-blue-50" },
-                          { icon: Printer,  label: "Download Order of Payment", color: "text-blue-600",  bg: "bg-blue-50" },
-                        ].map(({ icon: Icon, label, color, bg }) => (
+                          { icon: FileText, label: "View Application",          color: "text-[#1A3A8F]", bg: "bg-blue-50", loading: downloadingAppForm },
+                          { icon: Folder,   label: "View Documents Submitted",  color: "text-blue-600",  bg: "bg-blue-50", loading: false },
+                          { icon: Printer,  label: "Download Order of Payment", color: "text-blue-600",  bg: "bg-blue-50", loading: downloadingOP },
+                        ].map(({ icon: Icon, label, color, bg, loading }) => (
                           <button
                             key={label}
                             onClick={() => handleViewAction(label)}
-                            disabled={label === "View Application" && downloadingAppForm}
+                            disabled={loading}
                             className="flex items-center gap-3 w-full px-4 py-3 rounded-xl border border-gray-200 hover:border-[#1A3A8F] hover:bg-blue-50 transition-all text-left group cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                           >
                             <div className={`w-8 h-8 ${bg} rounded-lg flex items-center justify-center flex-shrink-0`}>
-                              {label === "View Application" && downloadingAppForm ? (
+                              {loading ? (
                                 <svg className="w-4 h-4 animate-spin text-[#1A3A8F]" fill="none" viewBox="0 0 24 24">
                                   <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                                   <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
@@ -349,7 +362,7 @@ export default function DashboardPage() {
                               )}
                             </div>
                             <span className="text-sm font-semibold text-gray-700 group-hover:text-[#1A3A8F]">
-                              {label === "View Application" && downloadingAppForm ? "Generating PDF..." : label}
+                              {loading ? "Generating PDF..." : label}
                             </span>
                           </button>
                         ))}
