@@ -46,19 +46,14 @@ export async function downloadFile(path: string) {
   if (!res.ok) throw new Error(`Download failed (${res.status})`);
   const blob = await res.blob();
   const url = URL.createObjectURL(blob);
-  const isLarge = blob.size > 10 * 1024 * 1024;
-  if (isLarge) {
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = path.split('/').pop() || 'download';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    setTimeout(() => URL.revokeObjectURL(url), 5000);
-  } else {
-    window.open(url, "_blank");
-    setTimeout(() => URL.revokeObjectURL(url), 60000);
-  }
+  
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = decodeURIComponent(path.split('/').pop() || 'download');
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
 }
 
 export function apiFetch(path: string, options?: RequestInit): Promise<Response> {

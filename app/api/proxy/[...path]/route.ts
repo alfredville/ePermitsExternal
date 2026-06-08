@@ -10,7 +10,7 @@ async function proxy(req: NextRequest) {
   const backendPath = `/${pathSegments}${search}`;
 
   const method = req.method;
-  const body = method !== "GET" && method !== "HEAD" ? await req.text() : undefined;
+  const body = method !== "GET" && method !== "HEAD" ? Buffer.from(await req.arrayBuffer()) : undefined;
 
   const headers: Record<string, string> = {};
   req.headers.forEach((value, key) => {
