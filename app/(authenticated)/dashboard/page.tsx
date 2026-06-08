@@ -17,7 +17,7 @@ import { APPLICATION_TYPE_SHORT } from "@/lib/constants";
 import type { ApplicationType, Application, ApplicationTimeline } from "@/lib/types";
 import { APPLICATION_TYPE_SLUGS } from "@/lib/constants";
 import { apiFetch, downloadFile } from "@/lib/apiClient";
-import { generateApplicationPdf } from "@/app/lib/generateApplicationPdf";
+import { generateApplicationPdf } from "@/lib/generateApplicationPdf";
 
 const blueFilter = "invert(30%) sepia(87%) saturate(2311%) hue-rotate(208deg) brightness(97%) contrast(93%)";
 
