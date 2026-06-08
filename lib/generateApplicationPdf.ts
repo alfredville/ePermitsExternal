@@ -53,7 +53,7 @@ function resolveValue(app: Application, key: keyof Application | string): string
  */
 export async function generateApplicationPdf(app: Application): Promise<void> {
   // 1. Load the static template
-  const templateUrl = "/templates/005_Application_Form.pdf";
+  const templateUrl = "/005_Application_Form.pdf";
   const templateBytes = await fetch(templateUrl).then((r) => {
     if (!r.ok) throw new Error(`Could not load PDF template: ${r.status}`);
     return r.arrayBuffer();
