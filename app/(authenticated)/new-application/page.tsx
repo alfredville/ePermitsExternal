@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight } from "lucide-react";
 import { FileCheck, Tag, PenLine, Home, FileBadge, CalendarClock, FileText } from "lucide-react";
 import { usePageTitle } from "@/context/PageTitleContext";
 import { APPLICATION_TYPE_SLUGS } from "@/lib/constants";
@@ -93,9 +92,7 @@ export default function NewApplicationPage() {
                 <div className="flex flex-col flex-1 h-full">
                   <h3 className="font-bold text-[#1e293b] leading-snug mb-1.5 text-sm sm:text-base">{displayTitle}</h3>
                   <p className="text-xs sm:text-sm text-gray-500 leading-relaxed mb-4 flex-1">{description}</p>
-                  <div className="flex justify-end mt-auto">
-                    <ArrowRight className="w-5 h-5 text-[#2563EB] group-hover:translate-x-1 transition-transform" />
-                  </div>
+
                 </div>
               </Link>
             );

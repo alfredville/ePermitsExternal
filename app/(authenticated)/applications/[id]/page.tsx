@@ -229,6 +229,10 @@ export default function ApplicationDetailPage() {
                 { label: "Email Address", value: app.email_address },
                 { label: "Project Name", value: app.project_name },
                 { label: "Project Location", value: app.project_location },
+                { label: "Project Classification", value: app.project_classification },
+                { label: "Name of Owner", value: app.name_of_owner },
+                { label: "Name of Developer", value: app.name_of_developer },
+                { label: "Principal Address", value: app.principal_address },
               ].map((item, i) => (
                 <div key={i} className="grid grid-cols-3 gap-4 border-b border-gray-50 pb-3 last:border-0 last:pb-0">
                   <span className="text-sm font-medium text-gray-500">{item.label}</span>

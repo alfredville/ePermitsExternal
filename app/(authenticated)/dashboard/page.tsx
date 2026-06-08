@@ -25,22 +25,22 @@ const blueFilter = "invert(30%) sepia(87%) saturate(2311%) hue-rotate(208deg) br
 // Icons using the requested PNG files
 const icons = {
   total: (
-    <Image src="/TotalApplications.svg" alt="Total Applications" width={128} height={128} className="object-contain" style={{ filter: blueFilter }} />
+    <Image src="/TotalApplications.svg" alt="Total Applications" width={60} height={60} className="object-contain" style={{ filter: blueFilter }} />
   ),
   payment: (
-    <Image src="/ForPayment.svg" alt="For Payment" width={128} height={128} className="object-contain" style={{ filter: blueFilter }} />
+    <Image src="/ForPayment.svg" alt="For Payment" width={60} height={60} className="object-contain" style={{ filter: blueFilter }} />
   ),
   evaluation: (
-    <Image src="/OngoingEvaluation.svg" alt="Ongoing Evaluation" width={128} height={128} className="object-contain" />
+    <Image src="/OngoingEvaluation.svg" alt="Ongoing Evaluation" width={60} height={60} className="object-contain" />
   ),
   inspection: (
-    <Image src="/OngoingInspection.svg" alt="Ongoing Inspection" width={128} height={128} className="object-contain" style={{ filter: blueFilter }} />
+    <Image src="/OngoingInspection.svg" alt="Ongoing Inspection" width={60} height={60} className="object-contain" style={{ filter: blueFilter }} />
   ),
   approval: (
-    <Image src="/OngoingApproval.svg" alt="Ongoing Approval" width={128} height={128} className="object-contain" style={{ filter: blueFilter }} />
+    <Image src="/OngoingApproval.svg" alt="Ongoing Approval" width={60} height={60} className="object-contain" style={{ filter: blueFilter }} />
   ),
   released: (
-    <Image src="/Released.svg" alt="Released" width={128} height={128} className="object-contain" style={{ filter: blueFilter }} />
+    <Image src="/Released.svg" alt="Released" width={60} height={60} className="object-contain" style={{ filter: blueFilter }} />
   ),
 };
 
@@ -159,32 +159,36 @@ export default function DashboardPage() {
   const fmt = (d?: string) => d ? new Date(d).toLocaleDateString("en-PH", { year: "numeric", month: "long", day: "numeric" }) : "—";
 
   return (
-    <div className="px-10 py-9">
+    <div className="px-10 py-9 h-[calc(100vh-4rem)] flex flex-col gap-4">
       {/* Stat Cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-5 mb-10">
+      <div className="flex-none">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
         {STAT_CARDS.map(({ key, label, icon }) => (
-          <div key={key} className="bg-white border border-gray-200 rounded-2xl p-6 flex flex-col items-center text-center gap-3 hover:shadow-md transition-shadow">
+          <div key={key} className="bg-white border border-gray-200 rounded-xl py-4 px-2 flex flex-col items-center text-center gap-1 hover:shadow-md transition-shadow justify-center">
             {icon}
-            <p className="text-sm text-gray-500 font-medium leading-tight">{label}</p>
-            <p className="text-4xl font-extrabold text-gray-900">{(stats as any)[key] ?? 0}</p>
+            <p className="text-s text-gray-500 font-semibold leading-tight">{label}</p>
+            <p className="text-4xl lg:text-5xl font-extrabold text-gray-900 leading-none">{(stats as any)[key] ?? 0}</p>
           </div>
         ))}
       </div>
+      </div>
 
-      <div className="bg-white border border-[#dbdfeb] rounded-2xl overflow-hidden">
+      {/* My Applications — 2/3 */}
+      <div className="flex-[2] min-h-0 flex flex-col">
+      <div className="bg-white border border-[#dbdfeb] rounded-2xl overflow-hidden flex flex-col flex-1">
         <div className="px-8 py-5 border-b border-[#dbdfeb]">
           <h2 className="text-xl font-bold text-gray-900">My Applications</h2>
         </div>
-        <div className="overflow-x-auto">
+        <div className="overflow-auto flex-1">
           <table className="w-full text-base">
             <thead>
               <tr className="border-b border-[#dbdfeb]">
-                <th className="text-left px-8 py-4 font-semibold text-gray-600 border-r border-[#dbdfeb]">Reference No.</th>
-                <th className="text-left px-5 py-4 font-semibold text-gray-600 border-r border-[#dbdfeb]">Application Type</th>
-                <th className="text-left px-5 py-4 font-semibold text-gray-600 border-r border-[#dbdfeb]">Project Name</th>
-                <th className="text-left px-5 py-4 font-semibold text-gray-600 border-r border-[#dbdfeb]">Status</th>
-                <th className="text-left px-5 py-4 font-semibold text-gray-600 border-r border-[#dbdfeb]">Last Updated</th>
-                <th className="text-left px-5 py-4 font-semibold text-gray-600">Actions</th>
+                <th className="text-left px-8 py-4 font-semibold text-gray-600 border-r border-[#dbdfeb] text-lg">Reference No.</th>
+                <th className="text-left px-5 py-4 font-semibold text-gray-600 border-r border-[#dbdfeb] text-lg">Application Type</th>
+                <th className="text-left px-5 py-4 font-semibold text-gray-600 border-r border-[#dbdfeb] text-lg">Project Name</th>
+                <th className="text-left px-5 py-4 font-semibold text-gray-600 border-r border-[#dbdfeb] text-lg">Status</th>
+                <th className="text-left px-5 py-4 font-semibold text-gray-600 border-r border-[#dbdfeb] text-lg">Last Updated</th>
+                <th className="text-left px-5 py-4 font-semibold text-gray-600 text-lg">Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -243,6 +247,7 @@ export default function DashboardPage() {
             {showAll ? "Show less ↑" : "View all applications →"}
           </button>
         </div>
+      </div>
       </div>
 
       {/* View Application Modal */}
@@ -407,6 +412,10 @@ export default function DashboardPage() {
                 { label: "Email Address", value: viewApp.email_address },
                 { label: "Project Name", value: viewApp.project_name },
                 { label: "Project Location", value: viewApp.project_location },
+                { label: "Project Classification", value: viewApp.project_classification },
+                { label: "Name of Owner", value: viewApp.name_of_owner },
+                { label: "Name of Developer", value: viewApp.name_of_developer },
+                { label: "Principal Address", value: viewApp.principal_address },
                 { label: "Date Submitted", value: viewApp.status === "Draft" ? "—" : fmt(viewApp.date_submitted || viewApp.created_at) },
               ].map((item, i) => (
                 <div key={i} className="grid grid-cols-3 gap-4 border-b border-gray-50 pb-3 last:border-0 last:pb-0">

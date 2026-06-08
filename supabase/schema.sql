@@ -112,6 +112,14 @@ CREATE TABLE IF NOT EXISTS notifications (
 ALTER TABLE applications ADD COLUMN IF NOT EXISTS region TEXT;
 
 -- ============================================================
+-- MIGRATION: Add Development Permit fields
+-- ============================================================
+ALTER TABLE applications ADD COLUMN IF NOT EXISTS project_classification TEXT;
+ALTER TABLE applications ADD COLUMN IF NOT EXISTS name_of_owner TEXT;
+ALTER TABLE applications ADD COLUMN IF NOT EXISTS name_of_developer TEXT;
+ALTER TABLE applications ADD COLUMN IF NOT EXISTS principal_address TEXT;
+
+-- ============================================================
 -- TRIGGER: Auto-generate reference numbers
 -- Format: HRED-{REGION}-{YYYYMMDD}-{NNNN}
 -- e.g.    HRED-NCR-20260608-0001

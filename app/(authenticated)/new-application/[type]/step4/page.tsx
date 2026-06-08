@@ -260,7 +260,19 @@ export default function Step4Page() {
                 {[
                   { label: "Purpose", value: orderOfPayment.purpose || "—" },
                   { label: "per Bill No.", value: orderOfPayment.per_bill_no || "—" },
-                  { label: "Name of Bank", value: orderOfPayment.name_of_bank || "—" },
+                ].map(({ label, value }) => (
+                  <div key={label} className="flex items-start justify-between border-b border-dashed border-gray-200 pb-2 last:border-0 last:pb-0">
+                    <span className="text-sm text-gray-500 font-medium flex-shrink-0">{label}</span>
+                    <span className="text-sm font-semibold text-gray-800 text-right ml-4">{value}</span>
+                  </div>
+                ))}
+
+                <p className="text-xs text-gray-500 italic pt-1">Please deposit the collections under Bank Account/s:</p>
+
+                {[
+                  { label: "Account Name", value: "BTr-NGAs Fees and Charges" },
+                  { label: "Name of Bank", value: "Landbank" },
+                  { label: "Account Number", value: "3402-2870-11" },
                 ].map(({ label, value }) => (
                   <div key={label} className="flex items-start justify-between border-b border-dashed border-gray-200 pb-2 last:border-0 last:pb-0">
                     <span className="text-sm text-gray-500 font-medium flex-shrink-0">{label}</span>
@@ -278,6 +290,8 @@ export default function Step4Page() {
                   { label: "Amount Due", value: payment ? formatCurrency(payment.amount) : "₱700.00" },
                   { label: "Date Issued", value: fmt(payment?.date_issued || new Date().toISOString()) },
                   { label: "Valid Until", value: fmt(payment?.valid_until || new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString()) },
+                  { label: "Account Name", value: "BTr-NGAs Fees and Charges" },
+                  { label: "Account Number", value: "3402-2870-11" },
                 ].map(({ label, value }) => (
                   <div key={label} className="flex items-center justify-between border-b border-dashed border-gray-200 pb-2 last:border-0 last:pb-0">
                     <span className="text-sm text-gray-500 font-medium">{label}</span>

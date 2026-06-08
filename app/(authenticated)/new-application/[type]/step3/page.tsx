@@ -28,30 +28,40 @@ export default function Step3Page() {
   const [certified, setCertified] = useState(false);
   const [loading, setLoading] = useState(false);
 
+  const applicationType = SLUG_TO_APPLICATION_TYPE[type as string];
+  const isDevPermit = applicationType === "Development Permit";
+
   const handleSubmit = async () => {
     if (!certified) return;
     setLoading(true);
 
-    const applicationType = SLUG_TO_APPLICATION_TYPE[type as string];
-
     try {
+      const payload: Record<string, any> = {
+        application_type: applicationType,
+        applicant_type: formState.applicantType,
+        company_name: formState.companyName,
+        authorized_representative: formState.authorizedRepresentative,
+        contact_number: formState.contactNumber,
+        email_address: formState.emailAddress,
+        project_name: formState.projectName,
+        project_location: formState.projectLocation,
+        region: formState.region,
+        status: "For Payment",
+        date_submitted: new Date().toISOString(),
+      };
+
+      if (isDevPermit) {
+        payload.project_classification = formState.projectClassification;
+        payload.name_of_owner = formState.nameOfOwner;
+        payload.name_of_developer = formState.nameOfDeveloper;
+        payload.principal_address = formState.principalAddress;
+      }
+
       // Update application status to "For Payment" with all form fields
       const updateRes = await apiFetch(`/application/${formState.applicationId}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          application_type: applicationType,
-          applicant_type: formState.applicantType,
-          company_name: formState.companyName,
-          authorized_representative: formState.authorizedRepresentative,
-          contact_number: formState.contactNumber,
-          email_address: formState.emailAddress,
-          project_name: formState.projectName,
-          project_location: formState.projectLocation,
-          region: formState.region,
-          status: "For Payment",
-          date_submitted: new Date().toISOString(),
-        }),
+        body: JSON.stringify(payload),
       });
 
       if (!updateRes.ok) { setLoading(false); return; }
@@ -150,6 +160,12 @@ export default function Step3Page() {
             { label: "Applicant / Company", value: formState.companyName || formState.authorizedRepresentative || "—" },
             { label: "Project Name", value: formState.projectName || "—" },
             { label: "Project Location", value: formState.projectLocation || "—" },
+            ...(isDevPermit ? [
+              { label: "Project Classification", value: formState.projectClassification || "—" },
+              { label: "Name of Owner", value: formState.nameOfOwner || "—" },
+              { label: "Name of Developer", value: formState.nameOfDeveloper || "—" },
+              { label: "Principal Address", value: formState.principalAddress || "—" },
+            ] : []),
             { label: "Date of Application", value: new Date().toLocaleDateString("en-PH", { year: "numeric", month: "long", day: "numeric" }) },
           ].map(({ label, value }) => (
             <div key={label} className="flex gap-8">

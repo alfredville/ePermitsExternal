@@ -29,6 +29,11 @@ interface RequirementRow {
   filePath?: string;
   fileSize?: number;
   status: RequirementStatus;
+  isOptional?: boolean;
+}
+
+function isOptionalRequirement(name: string): boolean {
+  return /if applicable|when applicable/i.test(name);
 }
 
 const MAGIC_BYTES: Record<string, number[]> = {
@@ -60,9 +65,10 @@ function isValidFileSignature(file: File): Promise<boolean> {
   });
 }
 
-function StatusIcon({ status }: { status: RequirementStatus }) {
+function StatusIcon({ status, isOptional }: { status: RequirementStatus; isOptional?: boolean }) {
   if (status === "Compliant") return <CheckCircle className="w-5 h-5 text-green-500" />;
   if (status === "Incorrect File") return <AlertTriangle className="w-5 h-5 text-amber-500" />;
+  if (isOptional) return <span className="w-5 h-5 flex items-center justify-center text-xs text-gray-400">—</span>;
   return <XCircle className="w-5 h-5 text-red-500" />;
 }
 
@@ -86,7 +92,7 @@ export default function Step2Page() {
   // Initialize rows when requirementNames is available
   useEffect(() => {
     if (requirementNames.length > 0) {
-      setRows(requirementNames.map((name) => ({ name, status: "Missing" })));
+      setRows(requirementNames.map((name) => ({ name, status: "Missing", isOptional: isOptionalRequirement(name) })));
     }
   }, [applicationType]);
 
@@ -181,8 +187,8 @@ export default function Step2Page() {
     }
   };
 
-  const allCompliant = rows.every((r) => r.status === "Compliant");
-  const hasIssues = rows.some((r) => r.status !== "Compliant");
+  const allCompliant = rows.every((r) => r.status === "Compliant" || r.isOptional);
+  const hasIssues = rows.some((r) => r.status !== "Compliant" && !r.isOptional);
 
   const handleSaveAndContinue = async () => {
     if (!allCompliant) return;
@@ -269,21 +275,27 @@ export default function Step2Page() {
                     </td>
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-1.5">
-                        <StatusIcon status={row.status} />
+                        <StatusIcon status={row.status} isOptional={row.isOptional} />
                         <div>
-                          <span
-                            className={`text-xs font-semibold ${
-                              row.status === "Compliant"
-                                ? "text-green-600"
-                                : row.status === "Incorrect File"
-                                ? "text-amber-600"
-                                : "text-red-600"
-                            }`}
-                          >
-                            {row.status}
-                          </span>
-                          {row.status === "Incorrect File" && (
-                            <p className="text-xs text-gray-400">Must be a valid PDF or image file</p>
+                          {row.isOptional && row.status === "Missing" ? (
+                            <span className="text-xs font-semibold text-gray-400">Optional</span>
+                          ) : (
+                            <>
+                              <span
+                                className={`text-xs font-semibold ${
+                                  row.status === "Compliant"
+                                    ? "text-green-600"
+                                    : row.status === "Incorrect File"
+                                    ? "text-amber-600"
+                                    : "text-red-600"
+                                }`}
+                              >
+                                {row.status}
+                              </span>
+                              {row.status === "Incorrect File" && (
+                                <p className="text-xs text-gray-400">Must be a valid PDF or image file</p>
+                              )}
+                            </>
                           )}
                         </div>
                       </div>

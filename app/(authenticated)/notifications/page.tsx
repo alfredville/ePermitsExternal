@@ -2,12 +2,18 @@
 
 export const dynamic = 'force-dynamic';
 
-import { useState } from "react";
-import Link from "next/link";
+import { useState, useEffect } from "react";
+import Image from "next/image";
 import { Bell, AlertTriangle, MessageSquare, FileCheck, Download } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
+import { useApplications } from "@/hooks/useApplications";
 import { useNotificationContext } from "@/context/NotificationContext";
 import { usePageTitle } from "@/context/PageTitleContext";
+import { apiFetch } from "@/lib/apiClient";
+import { generateOrderOfPaymentPdfBlobUrl } from "@/lib/generateOrderOfPaymentPdf";
+import { generateApplicationPdfBlobUrl } from "@/lib/generateApplicationPdf";
+import PdfPreview from "@/components/ui/PdfPreview";
+import type { Application, Payment } from "@/lib/types";
 
 const TABS = ["Notifications", "Results / Documents"] as const;
 type Tab = typeof TABS[number];
@@ -29,10 +35,16 @@ const NOTIF_TYPE_LABEL: Record<string, { label: string; color: string }> = {
 export default function NotificationsPage() {
   usePageTitle("NOTIFICATIONS / RESULTS");
   const { user } = useAuth();
+  const { applications } = useApplications(user?.id);
   const { notifications, markAsRead, markAllAsRead } = useNotificationContext();
+  const appStatusByAppId = new Map(applications.map((a) => [a.id, a.status]));
   const [tab, setTab] = useState<Tab>("Notifications");
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedApp, setSelectedApp] = useState<Application | null>(null);
+  const [selectedPayment, setSelectedPayment] = useState<Payment | null>(null);
+  const [loadingDetails, setLoadingDetails] = useState(false);
+  const [pdfPreviewUrl, setPdfPreviewUrl] = useState<string | null>(null);
 
   // Auto-select the first notification if none is selected
   const selected = notifications.find((n) => n.id === selectedId) || notifications[0];
@@ -41,6 +53,57 @@ export default function NotificationsPage() {
     setSelectedId(id);
     markAsRead(id);
   };
+
+  // Fetch application + generate PDF preview when a notification is selected
+  useEffect(() => {
+    if (pdfPreviewUrl) { URL.revokeObjectURL(pdfPreviewUrl); setPdfPreviewUrl(null); }
+    if (!selected?.application_id || tab !== "Results / Documents") {
+      setSelectedApp(null);
+      setSelectedPayment(null);
+      return;
+    }
+    let cancelled = false;
+    setLoadingDetails(true);
+    (async () => {
+      const appRes = await apiFetch(`/application/${selected.application_id}`);
+      if (cancelled) return;
+      let app: Application | null = null;
+      if (appRes.ok) { app = await appRes.json(); setSelectedApp(app); }
+      else { setSelectedApp(null); setLoadingDetails(false); return; }
+
+      if (!app) { setLoadingDetails(false); return; }
+
+      if (app.status === "Draft") {
+        try {
+          const url = await generateApplicationPdfBlobUrl(app);
+          if (!cancelled) setPdfPreviewUrl(url);
+        } catch { /* ignore */ }
+        setSelectedPayment(null);
+      } else if (app.status === "For Payment" || app.status === "Paid") {
+        const payRes = await apiFetch(`/payment/${selected.application_id}`);
+        if (cancelled) return;
+        let pay: Payment | null = null;
+        if (payRes.ok) {
+          let payData = await payRes.json();
+          if (Array.isArray(payData)) payData = payData[0] ?? null;
+          pay = payData;
+          if (!cancelled) setSelectedPayment(pay);
+        } else {
+          if (!cancelled) setSelectedPayment(null);
+        }
+        if (pay) {
+          try {
+            const url = await generateOrderOfPaymentPdfBlobUrl(pay, app);
+            if (!cancelled) setPdfPreviewUrl(url);
+          } catch { /* ignore */ }
+        }
+      } else {
+        setSelectedPayment(null);
+      }
+      if (!cancelled) setLoadingDetails(false);
+    })();
+    return () => { cancelled = true; };
+  }, [selected?.application_id, tab]);
 
   return (
     <div className="px-6 py-6">
@@ -82,14 +145,24 @@ export default function NotificationsPage() {
                     isSelected ? "border-[#1A3A8F] bg-blue-50/50 shadow-sm" : "hover:border-gray-300"
                   } ${!n.is_read ? "border-l-4 border-l-[#1A3A8F]" : ""}`}
                 >
-                  <div className={`w-11 h-11 ${type.bg} rounded-full flex items-center justify-center flex-shrink-0`}>
-                    <Icon className={`w-5 h-5 ${type.color}`} strokeWidth={1.8} />
+                  <div className={`w-11 h-11 rounded-full flex items-center justify-center flex-shrink-0 ${n.application_id && appStatusByAppId.get(n.application_id) === "For Payment" ? "" : type.bg}`}>
+                    {n.application_id && appStatusByAppId.get(n.application_id) === "For Payment" ? (
+                      <Image src="/warning2.png" alt="Warning" width={60} height={60} className="object-contain" />
+                    ) : (
+                      <Icon className={`w-5 h-5 ${type.color}`} strokeWidth={1.8} />
+                    )}
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <span className={`text-xs font-semibold ${typeLabel.color}`}>{typeLabel.label}</span>
-                        <p className="font-bold text-gray-900 text-sm mt-0.5">{n.message || n.title}</p>
+                        <span className={`text-xs font-semibold ${n.application_id && appStatusByAppId.get(n.application_id) === "For Payment" ? "" : typeLabel.color}`} style={n.application_id && appStatusByAppId.get(n.application_id) === "For Payment" ? { color: "#d98b34" } : undefined}>{typeLabel.label}</span>
+                        <p className="font-bold text-gray-900 text-sm mt-0.5">
+                          {n.application_id && appStatusByAppId.get(n.application_id) === "For Payment"
+                            ? "Your application has a pending payment and issued an Order of Payment"
+                            : n.application_id && appStatusByAppId.get(n.application_id) === "Paid"
+                            ? "Your application has been paid and received"
+                            : n.message || n.title}
+                        </p>
                         {(n as any).reference_no && (
                           <p className="text-xs text-gray-500 mt-0.5">Reference No. <span className="font-semibold text-gray-700">{(n as any).reference_no}</span></p>
                         )}
@@ -142,14 +215,18 @@ export default function NotificationsPage() {
                       isSelected ? "border-[#1A3A8F] bg-blue-50/50 shadow-sm" : "hover:border-gray-300"
                     }`}
                   >
-                    <div className={`w-11 h-11 ${type.bg} rounded-full flex items-center justify-center flex-shrink-0`}>
+                  <div className={`w-11 h-11 rounded-full flex items-center justify-center flex-shrink-0 ${n.application_id && appStatusByAppId.get(n.application_id) === "For Payment" ? "" : type.bg}`}>
+                    {n.application_id && appStatusByAppId.get(n.application_id) === "For Payment" ? (
+                      <Image src="/warning2.png" alt="Warning" width={60} height={60} className="object-contain" />
+                    ) : (
                       <Icon className={`w-5 h-5 ${type.color}`} strokeWidth={1.8} />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-start justify-between gap-2">
-                        <div>
-                          <span className={`text-xs font-semibold ${typeLabel.color}`}>{typeLabel.label}</span>
-                          <p className="font-bold text-gray-900 text-sm mt-0.5">{n.message || n.title}</p>
+                    )}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <span className={`text-xs font-semibold ${n.application_id && appStatusByAppId.get(n.application_id) === "For Payment" ? "" : typeLabel.color}`} style={n.application_id && appStatusByAppId.get(n.application_id) === "For Payment" ? { color: "#d98b34" } : undefined}>{typeLabel.label}</span>
+                        <p className="font-bold text-gray-900 text-sm mt-0.5">{n.message || n.title}</p>
                           {(n as any).reference_no && (
                             <p className="text-xs text-gray-500 mt-0.5">Reference No. <span className="font-semibold text-gray-700">{(n as any).reference_no}</span></p>
                           )}
@@ -174,50 +251,73 @@ export default function NotificationsPage() {
             <h3 className="font-extrabold text-gray-900 mb-5">Details / Result</h3>
             {selected ? (
               <div className="flex flex-col items-center text-center">
-                <div className="relative mb-4">
-                  <div className="w-20 h-24 bg-gray-100 rounded-lg border-2 border-dashed border-gray-300 flex flex-col gap-1.5 items-center justify-center">
-                    <div className="w-10 h-1.5 bg-gray-300 rounded" />
-                    <div className="w-10 h-1.5 bg-gray-300 rounded" />
-                    <div className="w-10 h-1.5 bg-gray-300 rounded" />
+                {selectedApp?.status === "Draft" && pdfPreviewUrl ? (
+                  <div className="w-full">
+                    <div className="border border-gray-200 rounded-xl overflow-hidden">
+                      <PdfPreview blobUrl={pdfPreviewUrl} />
+                    </div>
                   </div>
-                  {selected.type === "result_ready" ? (
-                    <div className="absolute -bottom-2 -right-2 w-8 h-8 bg-green-500 rounded-full flex items-center justify-center shadow">
-                      <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" strokeWidth={3} viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                      </svg>
+                ) : (selectedApp?.status === "For Payment" || selectedApp?.status === "Paid") && pdfPreviewUrl ? (
+                  <div className="w-full">
+                    <div className="border border-gray-200 rounded-xl overflow-hidden">
+                      <PdfPreview blobUrl={pdfPreviewUrl} />
                     </div>
-                  ) : selected.type === "payment_reminder" ? (
-                    <div className="absolute -bottom-2 -right-2 w-8 h-8 bg-orange-500 rounded-full flex items-center justify-center shadow">
-                      <AlertTriangle className="w-4 h-4 text-white" />
+                  </div>
+                ) : loadingDetails ? (
+                  <div className="flex items-center justify-center py-16">
+                    <svg className="w-8 h-8 animate-spin text-gray-300" fill="none" viewBox="0 0 24 24">
+                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                    </svg>
+                  </div>
+                ) : (
+                  <>
+                    <div className="relative mb-4">
+                      <div className="w-20 h-24 bg-gray-100 rounded-lg border-2 border-dashed border-gray-300 flex flex-col gap-1.5 items-center justify-center">
+                        <div className="w-10 h-1.5 bg-gray-300 rounded" />
+                        <div className="w-10 h-1.5 bg-gray-300 rounded" />
+                        <div className="w-10 h-1.5 bg-gray-300 rounded" />
+                      </div>
+                      {selected.type === "result_ready" ? (
+                        <div className="absolute -bottom-2 -right-2 w-8 h-8 bg-green-500 rounded-full flex items-center justify-center shadow">
+                          <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" strokeWidth={3} viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                          </svg>
+                        </div>
+                      ) : selected.type === "payment_reminder" ? (
+                        <div className="absolute -bottom-2 -right-2 w-8 h-8 bg-orange-500 rounded-full flex items-center justify-center shadow">
+                          <AlertTriangle className="w-4 h-4 text-white" />
+                        </div>
+                      ) : (
+                        <div className="absolute -bottom-2 -right-2 w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center shadow">
+                          <Bell className="w-4 h-4 text-white" />
+                        </div>
+                      )}
                     </div>
-                  ) : (
-                    <div className="absolute -bottom-2 -right-2 w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center shadow">
-                      <Bell className="w-4 h-4 text-white" />
-                    </div>
-                  )}
-                </div>
 
-                <p className="text-sm font-bold text-gray-900 mb-2">{selected.title}</p>
-                <p className="text-sm text-gray-700 mb-5">{selected.message}</p>
+                    <p className="text-sm font-bold text-gray-900 mb-2">{selected.title}</p>
+                    <p className="text-sm text-gray-700 mb-5">{selected.message}</p>
 
-                {selected.type === "result_ready" && (
-                  <button className="w-full flex items-center justify-center gap-2 py-3 bg-[#1A3A8F] text-white text-sm font-bold rounded-xl hover:bg-[#0F2461] transition-colors mb-5">
-                    <Download className="w-4 h-4" />
-                    Download Permit
-                  </button>
+                    {selected.type === "result_ready" && (
+                      <button className="w-full flex items-center justify-center gap-2 py-3 bg-[#1A3A8F] text-white text-sm font-bold rounded-xl hover:bg-[#0F2461] transition-colors mb-5">
+                        <Download className="w-4 h-4" />
+                        Download Permit
+                      </button>
+                    )}
+
+                    <div className="w-full space-y-3 text-left border-t border-gray-100 pt-4 mt-2">
+                      {[
+                        { label: "Reference No.", value: (selected as any).reference_no || "—" },
+                        { label: "Date Updated", value: new Date(selected.created_at).toLocaleDateString("en-PH", { month: "long", day: "numeric", year: "numeric", hour: "2-digit", minute: "2-digit" }) },
+                      ].map(({ label, value }) => (
+                        <div key={label}>
+                          <p className="text-xs text-gray-400">{label}</p>
+                          <p className="text-sm font-bold text-gray-900">{value}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </>
                 )}
-
-                <div className="w-full space-y-3 text-left border-t border-gray-100 pt-4 mt-2">
-                  {[
-                    { label: "Reference No.", value: (selected as any).reference_no || "—" },
-                    { label: "Date Updated", value: new Date(selected.created_at).toLocaleDateString("en-PH", { month: "long", day: "numeric", year: "numeric", hour: "2-digit", minute: "2-digit" }) },
-                  ].map(({ label, value }) => (
-                    <div key={label}>
-                      <p className="text-xs text-gray-400">{label}</p>
-                      <p className="text-sm font-bold text-gray-900">{value}</p>
-                    </div>
-                  ))}
-                </div>
               </div>
             ) : (
               <div className="text-center py-10">

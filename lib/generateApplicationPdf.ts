@@ -28,8 +28,8 @@ const FIELD_MAP: Array<[number, number, number, keyof Application | string]> = [
   [0, 248, 208.7 + 9, "project_name"],
   [0, 248, 226.7 + 9, "project_location"],
   [0, 248, 264.0 + 9, "project_classification"],
-  [0, 248, 282.0 + 9, "company_name"],   // Name of Owner
-  [0, 248, 317.9 + 9, "company_name"],   // Name of Developer (same entity)
+  [0, 248, 282.0 + 9, "name_of_owner"],
+  [0, 248, 317.9 + 9, "name_of_developer"],
   [0, 248, 353.8 + 9, "principal_address"],
 
   // Page 4 — authorized representative section
@@ -48,49 +48,40 @@ function resolveValue(app: Application, key: keyof Application | string): string
 }
 
 /**
- * Fetches the PDF template, overlays application data, and triggers a browser download.
- * @param app  The Application object fetched from the API.
+ * Core: generate PDF bytes for the Application form.
  */
-export async function generateApplicationPdf(app: Application): Promise<void> {
-  // 1. Load the static template
+async function buildApplicationPdfBytes(app: Application): Promise<Uint8Array> {
   const templateUrl = "/005_Application_Form.pdf";
   const templateBytes = await fetch(templateUrl).then((r) => {
     if (!r.ok) throw new Error(`Could not load PDF template: ${r.status}`);
     return r.arrayBuffer();
   });
 
-  // 2. Parse the PDF
   const pdfDoc = await PDFDocument.load(templateBytes);
   const pages = pdfDoc.getPages();
   const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
   const fontSize = 9;
 
-  // 3. Overlay text fields
   for (const [pageIndex, x, yFromTop, fieldKey] of FIELD_MAP) {
     const page = pages[pageIndex];
     if (!page) continue;
-
     const text = resolveValue(app, fieldKey);
     if (!text) continue;
-
-    // pdf-lib y=0 is at the BOTTOM of the page
     const y = PDF_H - yFromTop;
-
-    page.drawText(text, {
-      x,
-      y,
-      size: fontSize,
-      font,
-      color: rgb(0, 0, 0),
-      maxWidth: 310, // prevent overflow into next column
-    });
+    page.drawText(text, { x, y, size: fontSize, font, color: rgb(0, 0, 0), maxWidth: 310 });
   }
 
-  // 4. Serialise and download
-  const pdfBytes = await pdfDoc.save();
+  return pdfDoc.save();
+}
+
+/**
+ * Fetches the PDF template, overlays application data, and triggers a browser download.
+ * @param app  The Application object fetched from the API.
+ */
+export async function generateApplicationPdf(app: Application): Promise<void> {
+  const pdfBytes = await buildApplicationPdfBytes(app);
   const blob = new Blob([new Uint8Array(pdfBytes)], { type: "application/pdf" });
   const url = URL.createObjectURL(blob);
-
   const a = document.createElement("a");
   a.href = url;
   a.download = `Application_${app.reference_no ?? app.id}.pdf`;
@@ -98,4 +89,14 @@ export async function generateApplicationPdf(app: Application): Promise<void> {
   a.click();
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
+}
+
+/**
+ * Generates the Application PDF and returns a blob URL for preview.
+ * Caller must revoke the URL when done via URL.revokeObjectURL(url).
+ */
+export async function generateApplicationPdfBlobUrl(app: Application): Promise<string> {
+  const pdfBytes = await buildApplicationPdfBytes(app);
+  const blob = new Blob([new Uint8Array(pdfBytes)], { type: "application/pdf" });
+  return URL.createObjectURL(blob);
 }

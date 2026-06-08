@@ -161,14 +161,16 @@ export default function ePermitsPage() {
 
             {/* Row 2: BHDP Calculator */}
             <div className="w-full mb-3">
-              <Link
-                href="/bhdp-calculator"
+              <a
+                href="https://compliance-calculator-sable.vercel.app/"
+                target="_blank"
+                rel="noopener noreferrer"
                 id="epermits-bhdp-btn"
                 className="inline-flex items-center justify-center gap-2 px-10 py-4 bg-[#F5A623] text-black font-bold rounded-lg hover:bg-[#E09510] transition-all shadow-md hover:shadow-lg hover:-translate-y-0.5 text-base w-71"
               >
                 <Image src="/calculator.png" alt="BHDP Calculator" width={20} height={20} className="object-contain" />
                 BHDP Calculator
-              </Link>
+              </a>
             </div>
 
             {/* Info text */}
