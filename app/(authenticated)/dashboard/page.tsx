@@ -17,6 +17,7 @@ import { APPLICATION_TYPE_SHORT } from "@/lib/constants";
 import type { ApplicationType, Application, ApplicationTimeline } from "@/lib/types";
 import { APPLICATION_TYPE_SLUGS } from "@/lib/constants";
 import { apiFetch, downloadFile } from "@/lib/apiClient";
+import { generateApplicationPdf } from "@/app/lib/generateApplicationPdf";
 
 const blueFilter = "invert(30%) sepia(87%) saturate(2311%) hue-rotate(208deg) brightness(97%) contrast(93%)";
 
@@ -71,6 +72,7 @@ export default function DashboardPage() {
   const [requirements, setRequirements] = useState<any[]>([]);
   const [loadingDocs, setLoadingDocs] = useState(false);
   const [downloadingDoc, setDownloadingDoc] = useState<string | null>(null);
+  const [downloadingAppForm, setDownloadingAppForm] = useState(false);
 
   const handleView = async (app: Application) => {
     setViewOpen(true);
@@ -98,7 +100,15 @@ export default function DashboardPage() {
   const handleViewAction = async (action: string) => {
     if (!viewApp) return;
     if (action === "View Application") {
-      setShowAppModal(true);
+      setDownloadingAppForm(true);
+      try {
+        await generateApplicationPdf(viewApp);
+      } catch (e) {
+        console.error("Failed to generate application PDF", e);
+        showToast("error", "Error", "Could not generate the application form.");
+      } finally {
+        setDownloadingAppForm(false);
+      }
     } else if (action === "View Documents Submitted") {
       setShowDocsModal(true);
       setLoadingDocs(true);
@@ -325,12 +335,22 @@ export default function DashboardPage() {
                           <button
                             key={label}
                             onClick={() => handleViewAction(label)}
-                            className="flex items-center gap-3 w-full px-4 py-3 rounded-xl border border-gray-200 hover:border-[#1A3A8F] hover:bg-blue-50 transition-all text-left group cursor-pointer"
+                            disabled={label === "View Application" && downloadingAppForm}
+                            className="flex items-center gap-3 w-full px-4 py-3 rounded-xl border border-gray-200 hover:border-[#1A3A8F] hover:bg-blue-50 transition-all text-left group cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                           >
                             <div className={`w-8 h-8 ${bg} rounded-lg flex items-center justify-center flex-shrink-0`}>
-                              <Icon className={`w-4 h-4 ${color}`} strokeWidth={1.8} />
+                              {label === "View Application" && downloadingAppForm ? (
+                                <svg className="w-4 h-4 animate-spin text-[#1A3A8F]" fill="none" viewBox="0 0 24 24">
+                                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                                </svg>
+                              ) : (
+                                <Icon className={`w-4 h-4 ${color}`} strokeWidth={1.8} />
+                              )}
                             </div>
-                            <span className="text-sm font-semibold text-gray-700 group-hover:text-[#1A3A8F]">{label}</span>
+                            <span className="text-sm font-semibold text-gray-700 group-hover:text-[#1A3A8F]">
+                              {label === "View Application" && downloadingAppForm ? "Generating PDF..." : label}
+                            </span>
                           </button>
                         ))}
                       </div>
