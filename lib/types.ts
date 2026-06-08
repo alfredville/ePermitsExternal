@@ -77,6 +77,9 @@ export interface Payment {
   valid_until?: string;
   status: PaymentStatus;
   payment_method?: string;
+  fund_cluster?: string;
+  bill_no?: string;
+  bank_name?: string;
   proof_of_payment?: string;
 }
 

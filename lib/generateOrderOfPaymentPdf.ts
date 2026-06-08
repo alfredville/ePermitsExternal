@@ -34,6 +34,9 @@ export interface PaymentRecord {
   valid_until?: string;
   status?: string;
   payment_method?: string;
+  fund_cluster?: string;
+  bill_no?: string;
+  bank_name?: string;
 }
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
@@ -130,23 +133,29 @@ export async function generateOrderOfPaymentPdf(
   };
 
   // 3. Fill fields
-  const amount = Number(payment.amount) || 0;
-  const dateIssued = fmtDate(payment.date_issued);
+  const paymentData = Array.isArray(payment) ? payment[0] : payment;
+  const amount = Number(paymentData.amount) || 0;
+  const dateToday = fmtDate(new Date().toISOString());
   const amountWords = amountToWords(amount);
   const amountFigure = `${amount.toLocaleString("en-PH", { minimumFractionDigits: 2 })}`;
   const payorName = app.company_name || app.authorized_representative || "";
-  const payorAddress = app.principal_address || "";
-  const purpose = `${app.application_type ?? "Development Permit"} — ${app.project_name ?? ""}`.trim();
+  const payorAddress = app.project_location || app.principal_address || "";
+  const purpose = app.project_name || "";
+  const fundCluster = paymentData.fund_cluster || "";
+  const bankName = paymentData.bank_name || "";
+  const billNo = paymentData.bill_no || paymentData.reference_no || "";
 
-  draw(payment.reference_no, 400, 115);   // Nº
-  draw(dateIssued,           445, 148);   // Date
+  draw(paymentData.reference_no, 400, 115);   // Nº
+  draw(dateToday,            445, 148);   // Date
+  draw(fundCluster,          110, 180);   // Fund Cluster
   draw(payorName,            353, 348);   // Name of Payor
   draw(payorAddress,         353, 383);   // Address/Office
   draw(amountWords,          280, 422);   // in the amount of (words)
   draw(amountFigure,         535, 463);   // (P ___)
+  draw(bankName,             160, 540);   // Name of Bank
   draw(purpose,              290, 500);   // for payment of
-  draw(payment.reference_no, 160, 636);   // per Bill No.
-  draw(dateIssued,           120, 656);   // Dated
+  draw(billNo,               160, 636);   // per Bill No.
+  draw(dateToday,            120, 656);   // Dated
 
   // 4. Download
   const pdfBytes = await pdfDoc.save();

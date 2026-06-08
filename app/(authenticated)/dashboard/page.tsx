@@ -132,7 +132,8 @@ export default function DashboardPage() {
       try {
         const res = await apiFetch(`/payment/${viewApp.id}`);
         if (!res.ok) throw new Error("Failed to fetch payment record");
-        const payment = await res.json();
+        let payment = await res.json();
+        if (Array.isArray(payment) && payment.length > 0) payment = payment[0];
         await generateOrderOfPaymentPdf(payment, viewApp);
       } catch (e) {
         console.error("Failed to generate Order of Payment", e);
