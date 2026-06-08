@@ -1,21 +1,25 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowRight } from "lucide-react";
-import { Grid2X2, FileCheck, Tag, PenLine, Home, FileBadge, CalendarClock } from "lucide-react";
+import { FileCheck, Tag, PenLine, Home, FileBadge, CalendarClock } from "lucide-react";
 import { usePageTitle } from "@/context/PageTitleContext";
 import { APPLICATION_TYPE_SLUGS } from "@/lib/constants";
 import type { ApplicationType } from "@/lib/types";
 
-const APP_TYPES: {
+interface AppTypeEntry {
   type: ApplicationType;
-  icon: React.ElementType;
+  icon?: React.ElementType;
+  iconSrc?: string;
   description: string;
   bg: string;
-}[] = [
+}
+
+const APP_TYPES: AppTypeEntry[] = [
   {
     type: "Development Permit",
-    icon: Grid2X2,
+    iconSrc: "/DPicon.svg",
     description: "Apply for a development permit for your project.",
     bg: "bg-[#2563EB]", // Blue
   },
@@ -69,7 +73,7 @@ export default function NewApplicationPage() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6 w-full">
-          {APP_TYPES.map(({ type, icon: Icon, description, bg }) => {
+          {APP_TYPES.map(({ type, icon: Icon, iconSrc, description, bg }) => {
             let displayTitle: string = type;
             if (type === "Certificate of Registration and License to Sell") displayTitle = "Application for CR/LS";
             else if (type === "Alteration of Plan") displayTitle = "Application for Alteration";
@@ -82,7 +86,11 @@ export default function NewApplicationPage() {
                 className="bg-white rounded-xl border border-gray-200 p-5 sm:p-6 flex items-start gap-4 hover:shadow-lg hover:border-[#BFDBFE] transition-all duration-200 group h-full"
               >
                 <div className={`w-14 h-14 sm:w-16 sm:h-16 ${bg} rounded-xl sm:rounded-2xl flex items-center justify-center flex-shrink-0 shadow-sm`}>
-                  <Icon className="w-7 h-7 sm:w-8 sm:h-8 text-white" strokeWidth={1.5} />
+                  {iconSrc ? (
+                    <Image src={iconSrc} alt={type} width={32} height={32} className="w-7 h-7 sm:w-8 sm:h-8 object-contain" />
+                  ) : Icon ? (
+                    <Icon className="w-7 h-7 sm:w-8 sm:h-8 text-white" strokeWidth={1.5} />
+                  ) : null}
                 </div>
                 <div className="flex flex-col flex-1 h-full">
                   <h3 className="font-bold text-[#1e293b] leading-snug mb-1.5 text-sm sm:text-base">{displayTitle}</h3>
