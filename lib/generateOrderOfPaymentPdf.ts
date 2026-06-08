@@ -130,9 +130,10 @@ export async function generateOrderOfPaymentPdf(
   };
 
   // 3. Fill fields
+  const amount = Number(payment.amount) || 0;
   const dateIssued = fmtDate(payment.date_issued);
-  const amountWords = amountToWords(payment.amount);
-  const amountFigure = `${payment.amount.toLocaleString("en-PH", { minimumFractionDigits: 2 })}`;
+  const amountWords = amountToWords(amount);
+  const amountFigure = `${amount.toLocaleString("en-PH", { minimumFractionDigits: 2 })}`;
   const payorName = app.company_name || app.authorized_representative || "";
   const payorAddress = app.principal_address || "";
   const purpose = `${app.application_type ?? "Development Permit"} — ${app.project_name ?? ""}`.trim();
