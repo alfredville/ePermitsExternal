@@ -49,6 +49,7 @@ export interface Application {
   project_name?: string;
   project_location?: string;
   region?: string;
+  principal_address?: string;
   with_oias?: boolean;
   status: ApplicationStatus;
   date_submitted?: string;
