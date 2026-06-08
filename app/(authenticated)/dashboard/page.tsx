@@ -208,7 +208,7 @@ export default function DashboardPage() {
               ) : (
                 displayed.map((app) => (
                   <tr key={app.id} className="border-b border-[#dbdfeb] hover:bg-gray-50 transition-colors">
-                    <td className="px-8 py-5 font-semibold text-gray-800 font-mono text-sm border-r border-[#dbdfeb]">
+                    <td className="px-8 py-5 font-semibold text-gray-700 border-r border-[#dbdfeb]">
                       {app.reference_no || "—"}
                     </td>
                     <td className="px-5 py-5 text-gray-700 border-r border-[#dbdfeb]">

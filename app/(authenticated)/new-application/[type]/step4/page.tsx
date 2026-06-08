@@ -312,6 +312,15 @@ export default function Step4Page() {
             <a href="https://www.lbp-eservices.com/egps/portal/Merchants.jsp" target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-[#1A3A8F] hover:underline">
               or go to LinkBiz Portal →
             </a>
+
+            {/* Pay Now button */}
+            <button
+              onClick={() => window.open("https://www.lbp-eservices.com/egps/portal/Merchants.jsp", "_blank")}
+              className="w-full py-3 font-bold text-white bg-green-600 rounded-xl hover:bg-green-700 transition-colors"
+            >
+              Pay Now
+            </button>
+
             <input
               type="file"
               accept=".pdf,image/*"
