@@ -25,17 +25,17 @@ const PDF_H = 841.92;
 // y values come from pdfplumber structure extraction; +4 pt nudge sits text on the underline.
 const FIELD_MAP: Array<[number, number, number, keyof Application | string]> = [
   // Page 1 — header fields
-  [0, 248, 208.7 + 4, "project_name"],
-  [0, 248, 226.7 + 4, "project_location"],
-  [0, 248, 264.0 + 4, "project_classification"],
-  [0, 248, 282.0 + 4, "company_name"],   // Name of Owner
-  [0, 248, 317.9 + 4, "company_name"],   // Name of Developer (same entity)
-  [0, 248, 353.8 + 4, "principal_address"],
+  [0, 248, 208.7 + 9, "project_name"],
+  [0, 248, 226.7 + 9, "project_location"],
+  [0, 248, 264.0 + 9, "project_classification"],
+  [0, 248, 282.0 + 9, "company_name"],   // Name of Owner
+  [0, 248, 317.9 + 9, "company_name"],   // Name of Developer (same entity)
+  [0, 248, 353.8 + 9, "principal_address"],
 
   // Page 4 — authorized representative section
-  [3, 248, 311.5 + 4, "authorized_representative"],
-  [3, 248, 325.4 + 4, "email_address"],
-  [3, 248, 339.3 + 4, "contact_number"],
+  [3, 248, 311.5 + 9, "authorized_representative"],
+  [3, 248, 325.4 + 9, "email_address"],
+  [3, 248, 339.3 + 9, "contact_number"],
 ];
 
 /** Resolve a field value from the Application object or a literal string. */
