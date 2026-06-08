@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
-import { FileCheck, Tag, PenLine, Home, FileBadge, CalendarClock } from "lucide-react";
+import { FileCheck, Tag, PenLine, Home, FileBadge, CalendarClock, FileText } from "lucide-react";
 import { usePageTitle } from "@/context/PageTitleContext";
 import { APPLICATION_TYPE_SLUGS } from "@/lib/constants";
 import type { ApplicationType } from "@/lib/types";
@@ -25,21 +25,21 @@ const APP_TYPES: AppTypeEntry[] = [
   },
   {
     type: "Certificate of Registration and License to Sell",
-    icon: FileCheck,
+    iconSrc: "/CRLS.svg",
     description: "Apply for certificate of registration and license to sell.",
-    bg: "bg-[#22C55E]", // Green
+    bg: "bg-[#41a462]", // Green
   },
   {
     type: "Temporary License to Sell",
-    icon: Tag,
+    iconSrc: "/TemporaryLicense.svg",
     description: "Apply for a temporary license to sell.",
     bg: "bg-[#F59E0B]", // Orange/Yellow
   },
   {
     type: "Alteration of Plan",
-    icon: PenLine,
+    iconSrc: "/Alteration.svg",
     description: "Apply for alteration or modification of an approved plan.",
-    bg: "bg-[#8B5CF6]", // Purple
+    bg: "bg-[#8052d8]", // Purple
   },
   {
     type: "Application for Balanced Housing",
@@ -49,13 +49,13 @@ const APP_TYPES: AppTypeEntry[] = [
   },
   {
     type: "Application for COC",
-    icon: FileBadge,
+    iconSrc: "/COC.svg",
     description: "Apply for a certificate of completion.",
     bg: "bg-[#EF4444]", // Red
   },
   {
     type: "Application for Additional Period of Time to Complete Project",
-    icon: CalendarClock,
+    iconSrc: "/AdditionalPeriod.svg",
     description: "Request an extension to complete the project.",
     bg: "bg-[#3B82F6]", // Lighter Blue
   },
@@ -85,13 +85,11 @@ export default function NewApplicationPage() {
                 href={`/new-application/${APPLICATION_TYPE_SLUGS[type]}/step1`}
                 className="bg-white rounded-xl border border-gray-200 p-5 sm:p-6 flex items-start gap-4 hover:shadow-lg hover:border-[#BFDBFE] transition-all duration-200 group h-full"
               >
-                <div className={`w-14 h-14 sm:w-16 sm:h-16 ${bg} rounded-xl sm:rounded-2xl flex items-center justify-center flex-shrink-0 shadow-sm`}>
-                  {iconSrc ? (
-                    <Image src={iconSrc} alt={type} width={32} height={32} className="w-7 h-7 sm:w-8 sm:h-8 object-contain" />
+                {iconSrc ? (
+                    <Image src={iconSrc} alt={type} width={64} height={64} className="w-14 h-14 sm:w-16 sm:h-16 object-contain flex-shrink-0" />
                   ) : Icon ? (
-                    <Icon className="w-7 h-7 sm:w-8 sm:h-8 text-white" strokeWidth={1.5} />
+                    <Icon className="w-14 h-14 sm:w-16 sm:h-16 text-[#1A3A8F] flex-shrink-0" strokeWidth={1.5} />
                   ) : null}
-                </div>
                 <div className="flex flex-col flex-1 h-full">
                   <h3 className="font-bold text-[#1e293b] leading-snug mb-1.5 text-sm sm:text-base">{displayTitle}</h3>
                   <p className="text-xs sm:text-sm text-gray-500 leading-relaxed mb-4 flex-1">{description}</p>
