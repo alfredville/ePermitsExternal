@@ -37,6 +37,7 @@ CREATE TABLE IF NOT EXISTS applications (
   email_address TEXT,
   project_name TEXT,
   project_location TEXT,
+  region TEXT,
   status TEXT DEFAULT 'Draft' CHECK (status IN (
     'Draft',
     'For Payment',
@@ -106,32 +107,55 @@ CREATE TABLE IF NOT EXISTS notifications (
 );
 
 -- ============================================================
+-- MIGRATION: Add region column (if upgrading from old schema)
+-- ============================================================
+ALTER TABLE applications ADD COLUMN IF NOT EXISTS region TEXT;
+
+-- ============================================================
 -- TRIGGER: Auto-generate reference numbers
+-- Format: HRED-{REGION}-{YYYYMMDD}-{NNNN}
+-- e.g.    HRED-NCR-20260608-0001
+-- Generated at submission time (when date_submitted is set)
 -- ============================================================
 CREATE OR REPLACE FUNCTION generate_reference_no()
 RETURNS TRIGGER AS $$
 DECLARE
-  prefix TEXT;
-  year TEXT := TO_CHAR(NOW(), 'YYYY');
+  region_code TEXT;
+  date_str TEXT;
   seq TEXT;
 BEGIN
-  CASE NEW.application_type
-    WHEN 'Development Permit' THEN prefix := 'DP';
-    WHEN 'Certificate of Registration and License to Sell' THEN prefix := 'CRLS';
-    WHEN 'Temporary License to Sell' THEN prefix := 'TLTS';
-    WHEN 'Alteration of Plan' THEN prefix := 'AOP';
-    ELSE prefix := 'EP';
-  END CASE;
+  -- Don't regenerate if already set
+  IF NEW.reference_no IS NOT NULL THEN
+    RETURN NEW;
+  END IF;
+
+  -- Only generate at submission time (date_submitted must be set)
+  -- This avoids generating ref numbers for draft applications
+  IF NEW.date_submitted IS NULL THEN
+    RETURN NEW;
+  END IF;
+
+  -- Use region value directly (short codes like NCR, RO4A, CAR, etc.)
+  region_code := UPPER(TRIM(NEW.region));
+  
+  -- Format date as YYYYMMDD
+  date_str := TO_CHAR(NEW.date_submitted, 'YYYYMMDD');
+  
+  -- Get next sequence number (zero-padded to 4 digits)
   seq := LPAD(NEXTVAL('application_seq')::TEXT, 4, '0');
-  NEW.reference_no := prefix || '-' || year || '-' || seq;
+  
+  -- Build the reference number
+  NEW.reference_no := 'HRED-' || region_code || '-' || date_str || '-' || seq;
+  
   RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
 
+DROP TRIGGER IF EXISTS set_reference_no ON applications;
+
 CREATE OR REPLACE TRIGGER set_reference_no
-  BEFORE INSERT ON applications
+  BEFORE INSERT OR UPDATE ON applications
   FOR EACH ROW
-  WHEN (NEW.reference_no IS NULL)
   EXECUTE FUNCTION generate_reference_no();
 
 -- ============================================================
