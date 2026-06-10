@@ -4,7 +4,7 @@ export const dynamic = 'force-dynamic';
 
 import { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { Folder } from "lucide-react";
+import { AlertTriangle, Folder } from "lucide-react";
 import { useApplicationForm } from "@/context/ApplicationFormContext";
 import { Stepper } from "@/components/ui/Stepper";
 import { usePageTitle } from "@/context/PageTitleContext";
@@ -129,6 +129,17 @@ export default function Step3Page() {
       {/* Stepper */}
       <div className="bg-white border border-gray-200 rounded-xl p-5 mb-6">
         <Stepper steps={STEPS} currentStep={3} />
+      </div>
+
+      {/* Draft warning */}
+      <div className="bg-amber-50 border border-amber-200 rounded-xl px-5 py-4 mb-6 flex items-start gap-3">
+        <AlertTriangle className="w-5 h-5 text-amber-500 flex-shrink-0 mt-0.5" />
+        <div>
+          <p className="text-sm font-semibold text-amber-800">This application is saved as a draft.</p>
+          <p className="text-sm text-amber-700 mt-1">
+            It will be automatically deleted after 24 hours if no action is taken, including all uploaded documents.
+          </p>
+        </div>
       </div>
 
       {/* Title */}

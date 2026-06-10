@@ -141,32 +141,33 @@ export default function ePermitsPage() {
               you to apply and track the status of your permit applications online.
             </p>
 
-            {/* Row 1: Login + Register */}
-            <div className="flex items-center gap-3 mb-3">
-              <button
-                onClick={() => setAuthTab("login")}
-                id="epermits-login-btn"
-                className="px-6 sm:px-10 py-3 sm:py-4 text-[#1A3A8F] font-bold border-2 border-[#1A3A8F] rounded-lg hover:bg-[#EFF6FF] transition-all text-sm sm:text-base"
-              >
-                Login
-              </button>
-              <button
-                onClick={() => setAuthTab("register")}
-                id="epermits-register-btn"
-                className="px-6 sm:px-10 py-3 sm:py-4 bg-[#1A3A8F] text-white font-bold rounded-lg hover:bg-[#0F2461] transition-all shadow-md hover:shadow-lg hover:-translate-y-0.5 text-sm sm:text-base"
-              >
-                Register
-              </button>
-            </div>
+            {/* Buttons Container */}
+            <div className="flex flex-col gap-3 mb-3 w-fit max-w-full">
+              {/* Row 1: Login + Register */}
+              <div className="flex items-center gap-3 w-full">
+                <button
+                  onClick={() => setAuthTab("login")}
+                  id="epermits-login-btn"
+                  className="flex-1 px-6 sm:px-10 py-3 sm:py-4 text-[#1A3A8F] font-bold border-2 border-[#1A3A8F] rounded-lg hover:bg-[#EFF6FF] transition-all text-sm sm:text-base whitespace-nowrap"
+                >
+                  Login
+                </button>
+                <button
+                  onClick={() => setAuthTab("register")}
+                  id="epermits-register-btn"
+                  className="flex-1 px-6 sm:px-10 py-3 sm:py-4 bg-[#1A3A8F] text-white font-bold rounded-lg hover:bg-[#0F2461] transition-all shadow-md hover:shadow-lg hover:-translate-y-0.5 text-sm sm:text-base whitespace-nowrap"
+                >
+                  Register
+                </button>
+              </div>
 
-            {/* Row 2: BHDP Calculator */}
-            <div className="w-full mb-3">
+              {/* Row 2: BHDP Calculator */}
               <a
                 href="https://compliance-calculator-sable.vercel.app/"
                 target="_blank"
                 rel="noopener noreferrer"
                 id="epermits-bhdp-btn"
-                className="inline-flex items-center justify-center gap-2 px-6 sm:px-10 py-3 sm:py-4 bg-[#F5A623] text-black font-bold rounded-lg hover:bg-[#E09510] transition-all shadow-md hover:shadow-lg hover:-translate-y-0.5 text-sm sm:text-base"
+                className="w-full inline-flex items-center justify-center gap-2 px-6 sm:px-10 py-3 sm:py-4 bg-[#F5A623] text-black font-bold rounded-lg hover:bg-[#E09510] transition-all shadow-md hover:shadow-lg hover:-translate-y-0.5 text-sm sm:text-base whitespace-nowrap"
               >
                 <Image src="/calculator.png" alt="BHDP Calculator" width={20} height={20} className="object-contain" />
                 BHDP Calculator

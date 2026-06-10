@@ -275,6 +275,17 @@ export default function Step2Page() {
         <Stepper steps={STEPS} currentStep={2} />
       </div>
 
+      {/* Draft warning */}
+      <div className="bg-amber-50 border border-amber-200 rounded-xl px-5 py-4 mb-4 lg:mb-5 flex items-start gap-3">
+        <AlertTriangle className="w-5 h-5 text-amber-500 flex-shrink-0 mt-0.5" />
+        <div>
+          <p className="text-sm font-semibold text-amber-800">This application is saved as a draft.</p>
+          <p className="text-sm text-amber-700 mt-1">
+            It will be automatically deleted after 24 hours if no action is taken, including all uploaded documents.
+          </p>
+        </div>
+      </div>
+
         {/* Instructions */}
         <p className="text-gray-600 text-xs lg:text-sm mb-3 lg:mb-4">
           Please upload the required documents. The system will automatically check if your uploads are complete and correct.

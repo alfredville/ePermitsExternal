@@ -198,7 +198,7 @@ export default function DashboardPage() {
                 <th className="text-left px-3 lg:px-4 xl:px-5 py-2 lg:py-3 xl:py-4 font-semibold text-gray-600 border-r border-[#dbdfeb] text-sm lg:text-base xl:text-lg">Project Name</th>
                 <th className="text-left px-3 lg:px-4 xl:px-5 py-2 lg:py-3 xl:py-4 font-semibold text-gray-600 border-r border-[#dbdfeb] text-sm lg:text-base xl:text-lg">Status</th>
                 <th className="text-left px-3 lg:px-4 xl:px-5 py-2 lg:py-3 xl:py-4 font-semibold text-gray-600 border-r border-[#dbdfeb] text-sm lg:text-base xl:text-lg">Last Updated</th>
-                <th className="text-left px-3 lg:px-4 xl:px-5 py-2 lg:py-3 xl:py-4 font-semibold text-gray-600 text-sm lg:text-base xl:text-lg">Actions</th>
+                <th className="text-left px-3 lg:px-4 xl:px-5 py-2 lg:py-3 xl:py-4 font-semibold text-gray-600 text-sm lg:text-base xl:text-lg"></th>
               </tr>
             </thead>
             <tbody>

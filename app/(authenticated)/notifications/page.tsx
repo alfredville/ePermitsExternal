@@ -4,7 +4,7 @@ export const dynamic = 'force-dynamic';
 
 import { useState, useEffect } from "react";
 import Image from "next/image";
-import { Bell, AlertTriangle, MessageSquare, FileCheck, Download } from "lucide-react";
+import { AlertTriangle, MessageSquare, FileCheck, Download } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useApplications } from "@/hooks/useApplications";
 import { useNotificationContext } from "@/context/NotificationContext";
@@ -15,11 +15,15 @@ import { generateApplicationPdfBlobUrl } from "@/lib/generateApplicationPdf";
 import PdfPreview from "@/components/ui/PdfPreview";
 import type { Application, Payment } from "@/lib/types";
 
+function MessageIcon({ className, ..._rest }: { className?: string; [key: string]: any }) {
+  return <Image src="/messagegreen.png" alt="" width={60} height={60} className={className} />;
+}
+
 const TABS = ["Notifications", "Results / Documents"] as const;
 type Tab = typeof TABS[number];
 
 const NOTIF_ICON: Record<string, { icon: React.ElementType; bg: string; color: string }> = {
-  application_update: { icon: Bell,          bg: "bg-green-100",  color: "text-green-600" },
+  application_update: { icon: MessageIcon,   bg: "bg-green-100",  color: "text-green-600" },
   payment_reminder:   { icon: AlertTriangle, bg: "bg-orange-100", color: "text-orange-500" },
   result_ready:       { icon: FileCheck,     bg: "bg-blue-100",   color: "text-blue-600" },
   default:            { icon: MessageSquare, bg: "bg-blue-100",   color: "text-blue-500" },
@@ -128,7 +132,7 @@ export default function NotificationsPage() {
         <div className="space-y-3">
           {notifications.length === 0 ? (
             <div className="bg-white border border-gray-200 rounded-xl px-6 py-12 text-center">
-              <Bell className="w-10 h-10 text-gray-200 mx-auto mb-3" />
+              <Image src="/messagegreen.png" alt="" width={60} height={60} className="mx-auto mb-3 opacity-20" />
               <p className="text-gray-400 text-sm">No notifications yet.</p>
             </div>
           ) : (
@@ -145,9 +149,11 @@ export default function NotificationsPage() {
                     isSelected ? "border-[#1A3A8F] bg-blue-50/50 shadow-sm" : "hover:border-gray-300"
                   } ${!n.is_read ? "border-l-4 border-l-[#1A3A8F]" : ""}`}
                 >
-                  <div className={`w-11 h-11 rounded-full flex items-center justify-center flex-shrink-0 ${n.application_id && appStatusByAppId.get(n.application_id) === "For Payment" ? "" : type.bg}`}>
+                  <div className={`w-11 h-11 rounded-full flex items-center justify-center flex-shrink-0 ${n.application_id && appStatusByAppId.get(n.application_id) === "For Payment" || type.icon === MessageIcon ? "" : type.bg}`}>
                     {n.application_id && appStatusByAppId.get(n.application_id) === "For Payment" ? (
                       <Image src="/warning2.png" alt="Warning" width={60} height={60} className="object-contain" />
+                    ) : type.icon === MessageIcon ? (
+                      <Image src="/messagegreen.png" alt="" width={60} height={60} className="object-contain" />
                     ) : (
                       <Icon className={`w-5 h-5 ${type.color}`} strokeWidth={1.8} />
                     )}
@@ -215,9 +221,11 @@ export default function NotificationsPage() {
                       isSelected ? "border-[#1A3A8F] bg-blue-50/50 shadow-sm" : "hover:border-gray-300"
                     }`}
                   >
-                  <div className={`w-11 h-11 rounded-full flex items-center justify-center flex-shrink-0 ${n.application_id && appStatusByAppId.get(n.application_id) === "For Payment" ? "" : type.bg}`}>
+                  <div className={`w-11 h-11 rounded-full flex items-center justify-center flex-shrink-0 ${n.application_id && appStatusByAppId.get(n.application_id) === "For Payment" || type.icon === MessageIcon ? "" : type.bg}`}>
                     {n.application_id && appStatusByAppId.get(n.application_id) === "For Payment" ? (
                       <Image src="/warning2.png" alt="Warning" width={60} height={60} className="object-contain" />
+                    ) : type.icon === MessageIcon ? (
+                      <Image src="/messagegreen.png" alt="" width={60} height={60} className="object-contain" />
                     ) : (
                       <Icon className={`w-5 h-5 ${type.color}`} strokeWidth={1.8} />
                     )}
@@ -284,7 +292,7 @@ export default function NotificationsPage() {
                         </div>
                       ) : (
                         <div className="absolute -bottom-2 -right-2 w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center shadow">
-                          <Bell className="w-4 h-4 text-white" />
+                          <Image src="/messagegreen.png" alt="" width={60} height={60} className="" />
                         </div>
                       )}
                     </div>
@@ -315,7 +323,7 @@ export default function NotificationsPage() {
               </div>
             ) : (
               <div className="text-center py-10">
-                <Bell className="w-10 h-10 text-gray-200 mx-auto mb-3" />
+                <Image src="/messagegreen.png" alt="" width={60} height={60} className="mx-auto mb-3 opacity-20" />
                 <p className="text-sm text-gray-400">Select an item to view details</p>
               </div>
             )}

@@ -158,21 +158,67 @@ export default function Step4Page() {
         });
       }
 
-      const appUpdateRes = await apiFetch(`/application/${formState.applicationId}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ status: "Ongoing Evaluation" }),
-      });
-
-      if (!appUpdateRes.ok) {
-        const errData = await appUpdateRes.json().catch(() => null);
-        throw new Error(errData?.message || "Failed to update application status");
-      }
-
       setUploaded(true);
       setUploadedFileName(file.name);
       setUploadedFilePath(serverPath);
       setShowSuccessModal(true);
+
+      // Update application status to Ongoing Evaluation
+      try {
+        const statusRes = await apiFetch(`/application/${formState.applicationId}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            application_type: app?.application_type,
+            applicant_type: app?.applicant_type,
+            company_name: app?.company_name,
+            authorized_representative: app?.authorized_representative,
+            contact_number: app?.contact_number,
+            email_address: app?.email_address,
+            project_name: app?.project_name,
+            project_location: app?.project_location,
+            region: app?.region,
+            project_classification: app?.project_classification,
+            name_of_owner: app?.name_of_owner,
+            name_of_developer: app?.name_of_developer,
+            principal_address: app?.principal_address,
+            status: "Ongoing Evaluation",
+            date_submitted: app?.date_submitted || new Date().toISOString(),
+          }),
+        });
+        const responseText = await statusRes.text().catch(() => "");
+        if (!statusRes.ok) {
+          console.error("Status update HTTP error:", statusRes.status, responseText);
+          showToast("warning", "Status Update", `Server returned ${statusRes.status}: ${responseText.slice(0, 100)}`);
+        } else {
+          console.log("Status update success:", statusRes.status, responseText);
+          // Add timeline event for status change
+          await apiFetch(`/timeline/${formState.applicationId}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              event_date: new Date().toISOString(),
+              description: "Proof of Payment uploaded. Application is now under evaluation.",
+              stage: "Evaluation",
+            }),
+          });
+          
+          // Add notification for status change
+          await apiFetch(`/notification`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              application_id: formState.applicationId,
+              title: "Application Update",
+              message: "Your payment proof has been uploaded. Your application is now under Ongoing Evaluation.",
+              type: "application_update",
+            }),
+          });
+        }
+      } catch (err) {
+        console.error("Failed to update application status or timeline:", err);
+        showToast("warning", "Status Update", "Could not update application status due to a network error.");
+      }
 
       // Run OCR in background (non-blocking)
       setOcrStatus("processing");
@@ -448,6 +494,16 @@ export default function Step4Page() {
             </p>
           </div>
         </div>
+      </div>
+
+      {/* Back button */}
+      <div className="flex items-center mb-6">
+        <button
+          onClick={() => router.push(`/new-application/${type}/step3`)}
+          className="px-8 py-3 font-bold text-gray-700 border-2 border-gray-300 rounded-xl hover:bg-gray-50 transition-colors"
+        >
+          Back
+        </button>
       </div>
 
       {/* Success Modal */}
