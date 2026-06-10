@@ -204,9 +204,9 @@ export default function Step4Page() {
     d ? new Date(d).toLocaleDateString("en-PH", { year: "numeric", month: "long", day: "numeric" }) : "—";
 
   return (
-    <div className="px-6 py-6 w-full">
+    <div className="px-4 lg:px-6 py-4 lg:py-6 w-full">
       {/* Stepper */}
-      <div className="bg-white border border-gray-200 rounded-xl p-5 mb-6">
+      <div className="bg-white border border-gray-200 rounded-xl p-3 lg:p-4 xl:p-5 mb-4 lg:mb-5 xl:mb-6">
         <Stepper steps={STEPS} currentStep={4} />
       </div>
 

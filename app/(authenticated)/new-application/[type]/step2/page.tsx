@@ -269,35 +269,35 @@ export default function Step2Page() {
   };
 
   return (
-    <div className="px-6 py-6 w-full">
+    <div className="px-4 lg:px-6 py-4 lg:py-6 w-full">
       {/* Stepper */}
-      <div className="bg-white border border-gray-200 rounded-xl p-5 mb-6">
+      <div className="bg-white border border-gray-200 rounded-xl p-3 lg:p-4 xl:p-5 mb-4 lg:mb-5 xl:mb-6">
         <Stepper steps={STEPS} currentStep={2} />
       </div>
 
         {/* Instructions */}
-        <p className="text-gray-600 text-sm mb-4">
+        <p className="text-gray-600 text-xs lg:text-sm mb-3 lg:mb-4">
           Please upload the required documents. The system will automatically check if your uploads are complete and correct.
         </p>
 
         {/* Table */}
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden mb-5">
+        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden mb-4 lg:mb-5">
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
                 <tr className="bg-gray-50 border-b border-gray-100">
-                  <th className="text-left px-6 py-3 text-xs font-semibold text-gray-500 uppercase w-8">#</th>
-                  <th className="text-left px-6 py-3 text-xs font-semibold text-gray-500 uppercase">Requirement</th>
-                  <th className="text-left px-6 py-3 text-xs font-semibold text-gray-500 uppercase">File Upload</th>
-                  <th className="text-left px-6 py-3 text-xs font-semibold text-gray-500 uppercase w-44">Status</th>
+                  <th className="text-left px-3 lg:px-4 xl:px-6 py-2 lg:py-2.5 xl:py-3 text-[10px] lg:text-xs font-semibold text-gray-500 uppercase w-8">#</th>
+                  <th className="text-left px-3 lg:px-4 xl:px-6 py-2 lg:py-2.5 xl:py-3 text-[10px] lg:text-xs font-semibold text-gray-500 uppercase">Requirement</th>
+                  <th className="text-left px-3 lg:px-4 xl:px-6 py-2 lg:py-2.5 xl:py-3 text-[10px] lg:text-xs font-semibold text-gray-500 uppercase">File Upload</th>
+                  <th className="text-left px-3 lg:px-4 xl:px-6 py-2 lg:py-2.5 xl:py-3 text-[10px] lg:text-xs font-semibold text-gray-500 uppercase w-44">Status</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-50">
                 {rows.map((row, i) => (
                   <tr key={i} className="hover:bg-gray-50 transition-colors">
-                    <td className="px-6 py-4 text-sm text-gray-400 font-medium">{i + 1}.</td>
-                    <td className="px-6 py-4 text-sm font-medium text-gray-800">{row.name}</td>
-                    <td className="px-6 py-4">
+                    <td className="px-3 lg:px-4 xl:px-6 py-2.5 lg:py-3 xl:py-4 text-xs lg:text-sm text-gray-400 font-medium">{i + 1}.</td>
+                    <td className="px-3 lg:px-4 xl:px-6 py-2.5 lg:py-3 xl:py-4 text-xs lg:text-sm font-medium text-gray-800">{row.name}</td>
+                    <td className="px-3 lg:px-4 xl:px-6 py-2.5 lg:py-3 xl:py-4">
                       <div className="flex items-center gap-2">
                         <input
                           type="file"
@@ -397,7 +397,7 @@ export default function Step2Page() {
                         )}
                       </div>
                     </td>
-                    <td className="px-6 py-4">
+                    <td className="px-3 lg:px-4 xl:px-6 py-2.5 lg:py-3 xl:py-4">
                       <div className="flex items-center gap-1.5">
                         <StatusIcon status={row.status} isOptional={row.isOptional} />
                         <div>
