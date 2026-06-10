@@ -234,7 +234,11 @@ export default function NotificationsPage() {
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         <span className={`text-xs font-semibold ${n.application_id && appStatusByAppId.get(n.application_id) === "For Payment" ? "" : typeLabel.color}`} style={n.application_id && appStatusByAppId.get(n.application_id) === "For Payment" ? { color: "#d98b34" } : undefined}>{typeLabel.label}</span>
-                        <p className="font-bold text-gray-900 text-sm mt-0.5">{n.message || n.title}</p>
+                        <p className="font-bold text-gray-900 text-sm mt-0.5">
+                          {n.application_id && appStatusByAppId.get(n.application_id) === "For Payment"
+                            ? "Your application has a pending payment and issued an Order of Payment"
+                            : n.message || n.title}
+                        </p>
                           {(n as any).reference_no && (
                             <p className="text-xs text-gray-500 mt-0.5">Reference No. <span className="font-semibold text-gray-700">{(n as any).reference_no}</span></p>
                           )}
@@ -264,6 +268,14 @@ export default function NotificationsPage() {
                     <div className="border border-gray-200 rounded-xl overflow-hidden">
                       <PdfPreview blobUrl={pdfPreviewUrl} />
                     </div>
+                    <a
+                      href={pdfPreviewUrl}
+                      download
+                      className="mt-3 inline-flex items-center justify-center gap-2 w-full py-3 bg-[#1A3A8F] text-white text-sm font-bold rounded-xl hover:bg-[#0F2461] transition-colors"
+                    >
+                      <Download className="w-4 h-4" />
+                      Download
+                    </a>
                   </div>
                 ) : loadingDetails ? (
                   <div className="flex items-center justify-center py-16">
@@ -298,7 +310,11 @@ export default function NotificationsPage() {
                     </div>
 
                     <p className="text-sm font-bold text-gray-900 mb-2">{selected.title}</p>
-                    <p className="text-sm text-gray-700 mb-5">{selected.message}</p>
+                    <p className="text-sm text-gray-700 mb-5">
+                      {selected.application_id && appStatusByAppId.get(selected.application_id) === "For Payment"
+                        ? "Your application has a pending payment and issued an Order of Payment"
+                        : selected.message}
+                    </p>
 
                     {selected.type === "result_ready" && (
                       <button className="w-full flex items-center justify-center gap-2 py-3 bg-[#1A3A8F] text-white text-sm font-bold rounded-xl hover:bg-[#0F2461] transition-colors mb-5">
