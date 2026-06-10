@@ -39,29 +39,29 @@ export default function HelpPage() {
   return (
     <div className="px-3 sm:px-4 lg:px-6 py-3 sm:py-4 lg:py-6 w-full space-y-4 sm:space-y-5 lg:space-y-6">
         <div>
-          <h2 className="text-lg sm:text-xl lg:text-2xl font-extrabold text-gray-900">Help & Support</h2>
-          <p className="text-gray-500 mt-1 sm:mt-2 text-xs sm:text-sm">Frequently asked questions and contact information.</p>
+          <h2 className="text-base sm:text-lg lg:text-xl font-extrabold text-gray-900">Help & Support</h2>
+          <p className="text-gray-500 mt-1 text-[10px] sm:text-xs">Frequently asked questions and contact information.</p>
         </div>
 
         <div className="grid grid-cols-1 xl:grid-cols-3 gap-4 sm:gap-5 lg:gap-6">
           {/* Left Column: FAQs */}
           <div className="xl:col-span-2 space-y-4 sm:space-y-5 lg:space-y-6">
             <div className="bg-white rounded-2xl shadow-sm border border-gray-100 divide-y divide-gray-100 overflow-hidden h-fit">
-              <div className="px-4 sm:px-6 lg:px-8 py-4 sm:py-5 lg:py-6 bg-gray-50">
-                <h3 className="text-lg font-bold text-gray-900 flex items-center gap-3">
-                  <div className="w-10 h-10 bg-blue-50 rounded-xl flex items-center justify-center shadow-sm">
-                    <HelpCircle className="w-5 h-5 text-[#1A3A8F]" />
+              <div className="px-4 sm:px-5 lg:px-6 py-3 sm:py-4 bg-gray-50">
+                <h3 className="text-base font-bold text-gray-900 flex items-center gap-2">
+                  <div className="w-8 h-8 bg-blue-50 rounded-xl flex items-center justify-center shadow-sm">
+                    <HelpCircle className="w-4 h-4 text-[#1A3A8F]" />
                   </div>
                   Frequently Asked Questions
                 </h3>
               </div>
               {FAQS.map((faq, i) => (
-                <details key={i} className="group px-4 sm:px-6 lg:px-8">
-                  <summary className="flex items-center justify-between py-5 cursor-pointer list-none font-semibold text-gray-800 text-sm gap-4">
+                <details key={i} className="group px-4 sm:px-5 lg:px-6">
+                  <summary className="flex items-center justify-between py-4 cursor-pointer list-none font-semibold text-gray-800 text-xs sm:text-sm gap-4">
                     {faq.q}
-                    <ChevronDown className="w-5 h-5 text-gray-400 flex-shrink-0 transition-transform group-open:rotate-180" />
+                    <ChevronDown className="w-4 h-4 text-gray-400 flex-shrink-0 transition-transform group-open:rotate-180" />
                   </summary>
-                  <div className="pb-5 text-sm text-gray-500 leading-relaxed -mt-1">
+                  <div className="pb-4 text-[11px] sm:text-xs text-gray-500 leading-relaxed -mt-1">
                     {faq.a}
                   </div>
                 </details>
@@ -71,8 +71,8 @@ export default function HelpPage() {
 
           {/* Right Column: Contact Info */}
           <div className="xl:col-span-1 space-y-4 sm:space-y-5 lg:space-y-6">
-            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 sm:p-6 lg:p-8 h-fit">
-              <h3 className="text-base lg:text-lg font-bold text-gray-900 mb-4 sm:mb-5 lg:mb-6 flex items-center gap-2">
+            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 sm:p-5 lg:p-6 h-fit">
+              <h3 className="text-sm lg:text-base font-bold text-gray-900 mb-3 sm:mb-4 flex items-center gap-2">
                 Contact Us
               </h3>
               <div className="grid grid-cols-1 gap-5">
@@ -81,13 +81,13 @@ export default function HelpPage() {
                   { icon: Mail, label: "Email", value: "hred@dhsud.gov.ph", bg: "bg-green-50", color: "text-green-600" },
                   { icon: MapPin, label: "Address", value: "DHSUD Building, Kalayaan Avenue, corner Mayaman Street, Diliman, Quezon City, 1101", bg: "bg-purple-50", color: "text-purple-600" },
                 ].map(({ icon: Icon, label, value, bg, color }) => (
-                  <div key={label} className={`flex items-start gap-4 p-5 ${bg} rounded-2xl border border-white border-opacity-50`}>
-                    <div className="w-12 h-12 bg-white rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm">
-                      <Icon className={`w-5 h-5 ${color}`} />
+                  <div key={label} className={`flex items-start gap-3 p-4 ${bg} rounded-xl border border-white border-opacity-50`}>
+                    <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm">
+                      <Icon className={`w-4 h-4 ${color}`} />
                     </div>
                     <div>
-                      <p className="text-xs font-bold text-gray-400 uppercase tracking-wide mb-1.5">{label}</p>
-                      <p className="text-sm text-gray-800 font-semibold leading-relaxed">{value}</p>
+                      <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wide mb-1">{label}</p>
+                      <p className="text-xs text-gray-800 font-semibold leading-relaxed">{value}</p>
                     </div>
                   </div>
                 ))}
