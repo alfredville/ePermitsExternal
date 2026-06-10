@@ -97,7 +97,9 @@ function NotificationAware({ children }: { children: React.ReactNode }) {
 
       {/* ── Main content ── */}
       <main className="lg:pl-[300px] pt-14 lg:pt-16 xl:pt-[90px] min-h-screen">
-        {children}
+        <div className="mx-auto max-w-[1600px]">
+          {children}
+        </div>
       </main>
     </div>
   );
