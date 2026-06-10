@@ -15,7 +15,7 @@ export default function PdfPreview({ blobUrl, className = "" }: PdfPreviewProps)
   const viewerUrl = `${blobUrl}#toolbar=0&navpanes=0&view=FitH`;
 
   return (
-    <div className={`relative overflow-hidden bg-gray-100 w-full ${className}`} style={{ height: "75vh" }}>
+    <div className={`relative overflow-hidden bg-gray-100 w-full ${className}`} style={{ height: "60vh" }}>
       {!loaded && (
         <div className="absolute inset-0 flex items-center justify-center text-gray-400">
           <svg className="w-8 h-8 animate-spin" fill="none" viewBox="0 0 24 24">

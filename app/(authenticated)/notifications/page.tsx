@@ -162,7 +162,7 @@ export default function NotificationsPage() {
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         <span className={`text-xs font-semibold ${n.application_id && appStatusByAppId.get(n.application_id) === "For Payment" ? "" : typeLabel.color}`} style={n.application_id && appStatusByAppId.get(n.application_id) === "For Payment" ? { color: "#d98b34" } : undefined}>{typeLabel.label}</span>
-                        <p className="font-bold text-gray-900 text-sm mt-0.5">
+                        <p className="font-bold text-gray-900 text-base mt-0.5">
                           {n.application_id && appStatusByAppId.get(n.application_id) === "For Payment"
                             ? "Your application has a pending payment and issued an Order of Payment"
                             : n.application_id && appStatusByAppId.get(n.application_id) === "Ongoing Evaluation"
@@ -197,10 +197,10 @@ export default function NotificationsPage() {
         </div>
       )}
 
-      {/* Results tab: narrow list + wide detail panel */}
+      {/* Results tab: wide list + narrow detail panel */}
       {tab === "Results / Documents" && (
         <div className="grid lg:grid-cols-3 gap-4 lg:gap-5">
-          <div className="lg:col-span-1 space-y-2 lg:space-y-3">
+          <div className="lg:col-span-2 space-y-2 lg:space-y-3">
             {notifications.length === 0 ? (
               <div className="bg-white border border-gray-200 rounded-xl px-6 py-12 text-center">
                 <FileCheck className="w-10 h-10 text-gray-200 mx-auto mb-3" />
@@ -234,7 +234,7 @@ export default function NotificationsPage() {
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         <span className={`text-xs font-semibold ${n.application_id && appStatusByAppId.get(n.application_id) === "For Payment" ? "" : typeLabel.color}`} style={n.application_id && appStatusByAppId.get(n.application_id) === "For Payment" ? { color: "#d98b34" } : undefined}>{typeLabel.label}</span>
-                        <p className="font-bold text-gray-900 text-sm mt-0.5">
+                        <p className="font-bold text-gray-900 text-base mt-0.5">
                           {n.application_id && appStatusByAppId.get(n.application_id) === "For Payment"
                             ? "Your application has a pending payment and issued an Order of Payment"
                             : n.message || n.title}
@@ -259,7 +259,7 @@ export default function NotificationsPage() {
             )}
           </div>
 
-          <div className="lg:col-span-2 bg-white border border-gray-200 rounded-xl px-4 sm:px-5 lg:px-6 py-4 sm:py-5 lg:py-6 h-[calc(100vh-140px)] overflow-y-auto sticky top-20">
+          <div className="lg:col-span-1 bg-white border border-gray-200 rounded-xl px-4 sm:px-5 lg:px-6 py-4 sm:py-5 lg:py-6 h-[calc(100vh-140px)] overflow-y-auto sticky top-20">
             <h3 className="font-extrabold text-gray-900 mb-3 lg:mb-5">Details / Result</h3>
             {selected ? (
               <div className="flex flex-col items-center text-center">
@@ -309,7 +309,7 @@ export default function NotificationsPage() {
                       )}
                     </div>
 
-                    <p className="text-sm font-bold text-gray-900 mb-2">{selected.title}</p>
+                    <p className="text-base font-bold text-gray-900 mb-2">{selected.title}</p>
                     <p className="text-sm text-gray-700 mb-5">
                       {selected.application_id && appStatusByAppId.get(selected.application_id) === "For Payment"
                         ? "Your application has a pending payment and issued an Order of Payment"
