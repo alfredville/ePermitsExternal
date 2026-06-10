@@ -21,6 +21,7 @@ export type ApplicationStatus =
   | "Disapproved";
 
 export type RequirementStatus = "Compliant" | "Incorrect File" | "Missing";
+export type OcrStatus = "pending" | "processing" | "completed" | "failed";
 export type PaymentStatus = "Pending" | "Paid" | "Expired";
 export type NotificationType =
   | "application_update"
@@ -68,6 +69,8 @@ export interface Requirement {
   file_path?: string;
   file_size?: number;
   status: RequirementStatus;
+  extracted_text?: string;
+  ocr_status?: OcrStatus;
   uploaded_at?: string;
 }
 
@@ -84,6 +87,7 @@ export interface Payment {
   bill_no?: string;
   bank_name?: string;
   proof_of_payment?: string;
+  extracted_text?: string;
 }
 
 export interface OrderOfPayment {

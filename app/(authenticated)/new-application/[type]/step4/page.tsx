@@ -6,15 +6,16 @@ import { useEffect, useState, useRef, useCallback } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
-import { CheckCircle, Info, X } from "lucide-react";
+import { CheckCircle, Info, X, Scan, Clock, AlertTriangle } from "lucide-react";
 import { useApplicationForm } from "@/context/ApplicationFormContext";
 import { Stepper } from "@/components/ui/Stepper";
 import { usePageTitle } from "@/context/PageTitleContext";
 import { useToast } from "@/components/ui/ToastProvider";
 import { formatCurrency, amountToWords } from "@/lib/utils";
-import type { Application, Payment, OrderOfPayment } from "@/lib/types";
+import type { Application, Payment, OrderOfPayment, OcrStatus } from "@/lib/types";
 import { apiFetch } from "@/lib/apiClient";
 import { useAuth } from "@/hooks/useAuth";
+import { runOcr } from "@/lib/ocr";
 
 const STEPS = [
   { step: 1, label: "Application Form" },
@@ -38,6 +39,8 @@ export default function Step4Page() {
   const [uploaded, setUploaded] = useState(false);
   const [uploadedFileName, setUploadedFileName] = useState<string>("");
   const [uploadedFilePath, setUploadedFilePath] = useState<string>("");
+  const [ocrStatus, setOcrStatus] = useState<OcrStatus | null>(null);
+  const [ocrProgress, setOcrProgress] = useState(0);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [countdown, setCountdown] = useState(15);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -165,6 +168,31 @@ export default function Step4Page() {
       setUploadedFileName(file.name);
       setUploadedFilePath(serverPath);
       setShowSuccessModal(true);
+
+      // Run OCR in background (non-blocking)
+      setOcrStatus("processing");
+      setOcrProgress(0);
+      runOcr(file, (pct) => setOcrProgress(pct))
+        .then(async (ocrResult) => {
+          setOcrProgress(100);
+          setOcrStatus("completed");
+
+          const paymentId = payment?.id || uploadResult.payment_id || uploadResult.id;
+          if (paymentId) {
+            try {
+              await apiFetch(`/payment/ocr/${paymentId}`, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ extracted_text: ocrResult.text }),
+              });
+            } catch {
+              // Best-effort
+            }
+          }
+        })
+        .catch(() => {
+          setOcrStatus("failed");
+        });
     } catch (err: any) {
       showToast("error", "Upload Failed", err.message);
     } finally {
@@ -359,11 +387,59 @@ export default function Step4Page() {
             >
               {uploading ? "Uploading..." : "Upload Proof of Payment"}
             </button>
+
+            {ocrStatus && (
+              <div className="flex flex-col gap-1.5 w-full">
+                <div
+                  className={`flex items-center gap-1.5 text-xs font-semibold ${
+                    ocrStatus === "completed"
+                      ? "text-green-600"
+                      : ocrStatus === "processing"
+                      ? "text-blue-600"
+                      : ocrStatus === "failed"
+                      ? "text-red-600"
+                      : "text-gray-400"
+                  }`}
+                >
+                  {ocrStatus === "pending" && <Clock className="w-3.5 h-3.5" />}
+                  {ocrStatus === "processing" && (
+                    <svg className="w-3 h-3 animate-spin" fill="none" viewBox="0 0 24 24">
+                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                    </svg>
+                  )}
+                  {ocrStatus === "completed" && <CheckCircle className="w-3.5 h-3.5" />}
+                  {ocrStatus === "failed" && <AlertTriangle className="w-3.5 h-3.5" />}
+                  <span>
+                    {ocrStatus === "pending"
+                      ? "Pending"
+                      : ocrStatus === "processing"
+                      ? "Extracting text from document..."
+                      : ocrStatus === "completed"
+                      ? "Text extracted successfully"
+                      : "Text extraction failed"}
+                  </span>
+                </div>
+
+                {/* Progress bar */}
+                {ocrStatus === "processing" && (
+                  <div className="flex items-center gap-2">
+                    <div className="flex-1 h-1.5 bg-gray-200 rounded-full overflow-hidden">
+                      <div
+                        className="h-full bg-blue-500 rounded-full transition-all duration-300"
+                        style={{ width: `${ocrProgress}%` }}
+                      />
+                    </div>
+                    <span className="text-[10px] text-gray-400 font-medium">{ocrProgress}%</span>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
           <div className="bg-blue-50 border border-blue-200 rounded-xl px-5 py-4 flex items-start gap-3">
             <Info className="w-5 h-5 text-blue-500 flex-shrink-0 mt-0.5" />
             <p className="text-sm text-blue-700">
-              Upload your proof of payment (PDF or image). Once verified, you will receive a notification confirming your payment.
+              Upload your proof of payment (PDF or image). Text from your document will be automatically extracted for verification.
             </p>
           </div>
         </div>

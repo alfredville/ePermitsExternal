@@ -4,7 +4,7 @@ export const dynamic = 'force-dynamic';
 
 import { useState, useRef, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { Upload, CheckCircle, AlertTriangle, XCircle, AlertCircle } from "lucide-react";
+import { Upload, CheckCircle, AlertTriangle, XCircle, AlertCircle, ScanText, Clock } from "lucide-react";
 
 import { useApplicationForm } from "@/context/ApplicationFormContext";
 import { useAuth } from "@/hooks/useAuth";
@@ -13,8 +13,9 @@ import { Stepper } from "@/components/ui/Stepper";
 import { Button } from "@/components/ui/Button";
 import { usePageTitle } from "@/context/PageTitleContext";
 import { SLUG_TO_APPLICATION_TYPE, REQUIREMENTS_MAP } from "@/lib/constants";
-import type { RequirementStatus } from "@/lib/types";
+import type { RequirementStatus, OcrStatus } from "@/lib/types";
 import { apiFetch } from "@/lib/apiClient";
+import { runOcr } from "@/lib/ocr";
 
 const STEPS = [
   { step: 1, label: "Application Form" },
@@ -24,12 +25,17 @@ const STEPS = [
 ];
 
 interface RequirementRow {
+  id?: string;
   name: string;
   fileName?: string;
   filePath?: string;
   fileSize?: number;
   status: RequirementStatus;
   isOptional?: boolean;
+  ocrStatus?: OcrStatus;
+  ocrProgress?: number;
+  extractedText?: string;
+  showPreview?: boolean;
 }
 
 function isOptionalRequirement(name: string): boolean {
@@ -114,10 +120,13 @@ export default function Step2Page() {
             if (existing) {
               return {
                 ...r,
+                id: existing.id,
                 fileName: existing.file_name,
                 filePath: existing.file_path,
                 fileSize: existing.file_size,
                 status: existing.status as RequirementStatus,
+                ocrStatus: (existing.ocr_status || (existing.extracted_text ? "completed" : "pending")) as OcrStatus,
+                extractedText: existing.extracted_text,
               };
             }
             return r;
@@ -171,15 +180,59 @@ export default function Step2Page() {
       }
 
       const uploaded = await res.json();
+      const requirementId = uploaded.id || uploaded.requirement_id || "";
 
       setRows((prev) =>
         prev.map((r, i) =>
           i === index
-            ? { ...r, fileName: file.name, filePath: uploaded.file_path || uploaded.filename || file.name, fileSize: file.size, status: "Compliant" }
+            ? { ...r, id: requirementId, fileName: file.name, filePath: uploaded.file_path || uploaded.filename || file.name, fileSize: file.size, status: "Compliant", ocrStatus: "processing" as OcrStatus }
             : r
         )
       );
       showToast("success", "Uploaded!", `${file.name} uploaded successfully.`);
+
+      // Run OCR in background (non-blocking)
+      setRows((prev) =>
+        prev.map((r, i) =>
+          i === index ? { ...r, ocrStatus: "processing" as OcrStatus, ocrProgress: 0 } : r
+        )
+      );
+
+      runOcr(file, (pct) => {
+        setRows((prev) =>
+          prev.map((r, i) =>
+            i === index ? { ...r, ocrProgress: pct } : r
+          )
+        );
+      })
+        .then(async (ocrResult) => {
+          const extractedText = ocrResult.text;
+          setRows((prev) =>
+            prev.map((r, i) =>
+              i === index ? { ...r, ocrStatus: "completed" as OcrStatus, ocrProgress: 100, extractedText } : r
+            )
+          );
+
+          // Send OCR result to backend
+          if (requirementId) {
+            try {
+              await apiFetch(`/requirement/ocr/${requirementId}`, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ extracted_text: extractedText, ocr_status: "completed" }),
+              });
+            } catch {
+              // OCR result storage is best-effort
+            }
+          }
+        })
+        .catch(() => {
+          setRows((prev) =>
+            prev.map((r, i) =>
+              i === index ? { ...r, ocrStatus: "failed" as OcrStatus, ocrProgress: undefined } : r
+            )
+          );
+        });
     } catch (err: any) {
       showToast("error", "Upload Failed", err.message);
     } finally {
@@ -260,14 +313,80 @@ export default function Step2Page() {
                           <Upload className="w-3.5 h-3.5" />
                           {uploading === i ? "Uploading..." : "Upload"}
                         </button>
-                        {row.fileName && (
-                          <button
-                            onClick={() => window.open(`https://zerobacklogdbserver.tail2ad1a8.ts.net:8443/requirement/download/${encodeURIComponent(row.filePath || row.fileName || "")}`, "_blank")}
-                            className="text-xs text-[#1A3A8F] underline hover:text-blue-700 truncate max-w-32"
-                          >
-                            {row.fileName}
-                          </button>
-                        )}
+                            {row.fileName && (
+                              <div className="flex flex-col gap-1">
+                                <div className="flex items-center gap-2">
+                                  <button
+                                    onClick={() => window.open(`https://zerobacklogdbserver.tail2ad1a8.ts.net:8443/requirement/download/${encodeURIComponent(row.filePath || row.fileName || "")}`, "_blank")}
+                                    className="text-xs text-[#1A3A8F] underline hover:text-blue-700 truncate max-w-32"
+                                  >
+                                    {row.fileName}
+                                  </button>
+                                  {row.ocrStatus && (
+                                    <span
+                                      className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-semibold ${
+                                        row.ocrStatus === "completed"
+                                          ? "bg-green-50 text-green-600"
+                                          : row.ocrStatus === "processing"
+                                          ? "bg-blue-50 text-blue-600"
+                                          : row.ocrStatus === "failed"
+                                          ? "bg-red-50 text-red-600"
+                                          : "bg-gray-50 text-gray-400"
+                                      }`}
+                                    >
+                                      {row.ocrStatus === "pending" && <Clock className="w-2.5 h-2.5" />}
+                                      {row.ocrStatus === "processing" && (
+                                        <svg className="w-2.5 h-2.5 animate-spin" fill="none" viewBox="0 0 24 24">
+                                          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                                          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                                        </svg>
+                                      )}
+                                      {row.ocrStatus === "completed" && <CheckCircle className="w-2.5 h-2.5" />}
+                                      {row.ocrStatus === "failed" && <AlertTriangle className="w-2.5 h-2.5" />}
+                                      {row.ocrStatus === "pending" ? "Pending" : row.ocrStatus === "processing" ? "Processing..." : row.ocrStatus === "completed" ? "OCR Complete" : "OCR Failed"}
+                                    </span>
+                                  )}
+                                </div>
+
+                                {/* OCR Progress Bar */}
+                                {row.ocrStatus === "processing" && row.ocrProgress !== undefined && (
+                                  <div className="flex items-center gap-2">
+                                    <div className="w-24 h-1.5 bg-gray-200 rounded-full overflow-hidden">
+                                      <div
+                                        className="h-full bg-blue-500 rounded-full transition-all duration-300"
+                                        style={{ width: `${row.ocrProgress}%` }}
+                                      />
+                                    </div>
+                                    <span className="text-[10px] text-gray-400 font-medium">{row.ocrProgress}%</span>
+                                  </div>
+                                )}
+
+                                {/* Extracted Text Preview (click to toggle) */}
+                                {row.ocrStatus === "completed" && row.extractedText && (
+                                  <div className="mt-0.5">
+                                    <button
+                                      onClick={() =>
+                                        setRows((prev) =>
+                                          prev.map((r, j) =>
+                                            j === i ? { ...r, showPreview: !r.showPreview } : r
+                                          )
+                                        )
+                                      }
+                                      className="text-[10px] text-gray-400 hover:text-gray-600 underline"
+                                    >
+                                      {row.showPreview ? "Hide" : "Show extracted text"}
+                                    </button>
+                                    {row.showPreview && (
+                                      <p className="mt-1 text-[10px] text-gray-500 leading-relaxed bg-gray-50 rounded p-1.5">
+                                        {row.extractedText.length > 200
+                                          ? row.extractedText.slice(0, 200) + "..."
+                                          : row.extractedText}
+                                      </p>
+                                    )}
+                                  </div>
+                                )}
+                              </div>
+                            )}
                         {!row.fileName && (
                           <span className="text-xs text-gray-300">—</span>
                         )}

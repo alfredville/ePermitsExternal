@@ -2,10 +2,10 @@
 
 export const dynamic = 'force-dynamic';
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { FileText, Folder, Printer, X, Download } from "lucide-react";
+import { FileText, Folder, Printer, X, Download, Search, Scan } from "lucide-react";
 import { usePageTitle } from "@/context/PageTitleContext";
 import { useAuth } from "@/hooks/useAuth";
 import { useApplications } from "@/hooks/useApplications";
@@ -72,6 +72,8 @@ export default function DashboardPage() {
   const [showDocsModal, setShowDocsModal] = useState(false);
   const [requirements, setRequirements] = useState<any[]>([]);
   const [loadingDocs, setLoadingDocs] = useState(false);
+  const [docSearch, setDocSearch] = useState("");
+  const prevDocModalState = useRef(false);
   const [downloadingDoc, setDownloadingDoc] = useState<string | null>(null);
   const [downloadingAppForm, setDownloadingAppForm] = useState(false);
   const [downloadingOP, setDownloadingOP] = useState(false);
@@ -113,6 +115,7 @@ export default function DashboardPage() {
       }
     } else if (action === "View Documents Submitted") {
       setShowDocsModal(true);
+      setDocSearch("");
       setLoadingDocs(true);
       try {
         const res = await apiFetch(`/requirement/application/${viewApp.id}`);
@@ -157,6 +160,13 @@ export default function DashboardPage() {
   };
 
   const fmt = (d?: string) => d ? new Date(d).toLocaleDateString("en-PH", { year: "numeric", month: "long", day: "numeric" }) : "—";
+
+  const highlightMatch = (text: string, query: string): string => {
+    if (!query) return text;
+    const escaped = query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const regex = new RegExp(`(${escaped})`, "gi");
+    return text.replace(regex, "<mark class=\"bg-yellow-200 text-gray-900 rounded-sm px-0.5\">$1</mark>");
+  };
 
   return (
     <div className="px-10 py-9 h-[calc(100vh-4rem)] flex flex-col gap-4">
@@ -443,38 +453,93 @@ export default function DashboardPage() {
                 <X className="w-6 h-6" />
               </button>
             </div>
-            <div className="px-8 py-6 max-h-[70vh] overflow-y-auto">
-              {loadingDocs ? (
-                <p className="text-sm text-gray-500 text-center py-8">Loading documents...</p>
-              ) : requirements.length === 0 ? (
-                <p className="text-sm text-gray-500 text-center py-8">No documents found.</p>
-              ) : (
-                <div className="space-y-3">
-                  {requirements.map((req) => (
-                    <div key={req.id} className="flex items-center justify-between p-3 border border-gray-100 rounded-xl hover:border-blue-200 transition-colors">
-                      <div>
-                        <p className="text-sm font-bold text-gray-800">{req.requirement_name}</p>
-                        <p className="text-xs text-gray-500">{req.file_name}</p>
-                      </div>
-                      <button
-                        onClick={() => downloadDoc(req.file_path || req.file_name)}
-                        disabled={downloadingDoc === (req.file_path || req.file_name)}
-                        className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 text-blue-600 hover:bg-blue-100 rounded-lg text-xs font-bold transition-colors disabled:opacity-50 cursor-pointer"
-                      >
-                        {downloadingDoc === (req.file_path || req.file_name) ? (
-                          <svg className="w-3.5 h-3.5 animate-spin" fill="none" viewBox="0 0 24 24">
-                            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-                          </svg>
-                        ) : (
-                          <Download className="w-3.5 h-3.5" />
-                        )}
-                        {downloadingDoc === (req.file_path || req.file_name) ? "Opening..." : "Open"}
-                      </button>
-                    </div>
-                  ))}
+            <div className="px-8 py-6 max-h-[70vh] space-y-4">
+              {/* Search bar */}
+              {requirements.length > 0 && (
+                <div className="relative">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                  <input
+                    type="text"
+                    placeholder="Search documents and extracted text..."
+                    value={docSearch}
+                    onChange={(e) => setDocSearch(e.target.value)}
+                    className="w-full pl-9 pr-4 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#1A3A8F]/20 focus:border-[#1A3A8F]"
+                  />
                 </div>
               )}
+
+              <div className="overflow-y-auto max-h-[calc(70vh-8rem)] space-y-3">
+                {loadingDocs ? (
+                  <p className="text-sm text-gray-500 text-center py-8">Loading documents...</p>
+                ) : requirements.length === 0 ? (
+                  <p className="text-sm text-gray-500 text-center py-8">No documents found.</p>
+                ) : (
+                  (() => {
+                    const q = docSearch.toLowerCase().trim();
+                    const filtered = q
+                      ? requirements.filter(
+                          (req) =>
+                            (req.requirement_name || "").toLowerCase().includes(q) ||
+                            (req.file_name || "").toLowerCase().includes(q) ||
+                            (req.extracted_text || "").toLowerCase().includes(q)
+                        )
+                      : requirements;
+
+                    if (filtered.length === 0) {
+                      return (
+                        <p className="text-sm text-gray-400 text-center py-8">
+                          No documents match your search.
+                        </p>
+                      );
+                    }
+
+                    return filtered.map((req) => {
+                      const extText: string = req.extracted_text || "";
+                      const showOcrBadge = req.ocr_status === "completed" && extText;
+
+                      return (
+                        <div key={req.id} className="flex items-start justify-between p-3 border border-gray-100 rounded-xl hover:border-blue-200 transition-colors">
+                          <div className="flex-1 min-w-0 mr-3">
+                            <div className="flex items-center gap-2">
+                              <p className="text-sm font-bold text-gray-800">{req.requirement_name}</p>
+                              {showOcrBadge && (
+                                <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-green-50 text-green-600">
+                                  <Scan className="w-2.5 h-2.5" />
+                                  OCR
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-xs text-gray-500">{req.file_name}</p>
+                            {showOcrBadge && q && (
+                              <p
+                                className="mt-1 text-xs text-gray-500 line-clamp-2"
+                                dangerouslySetInnerHTML={{
+                                  __html: highlightMatch(extText, q),
+                                }}
+                              />
+                            )}
+                          </div>
+                          <button
+                            onClick={() => downloadDoc(req.file_path || req.file_name)}
+                            disabled={downloadingDoc === (req.file_path || req.file_name)}
+                            className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 text-blue-600 hover:bg-blue-100 rounded-lg text-xs font-bold transition-colors disabled:opacity-50 cursor-pointer flex-shrink-0"
+                          >
+                            {downloadingDoc === (req.file_path || req.file_name) ? (
+                              <svg className="w-3.5 h-3.5 animate-spin" fill="none" viewBox="0 0 24 24">
+                                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                              </svg>
+                            ) : (
+                              <Download className="w-3.5 h-3.5" />
+                            )}
+                            {downloadingDoc === (req.file_path || req.file_name) ? "Opening..." : "Open"}
+                          </button>
+                        </div>
+                      );
+                    });
+                  })()
+                )}
+              </div>
             </div>
             <div className="px-8 py-5 border-t border-gray-100 bg-gray-50 flex justify-end">
               <button onClick={() => setShowDocsModal(false)} className="px-8 py-3 bg-gray-900 text-white text-base font-bold rounded-xl hover:bg-gray-800 cursor-pointer">
