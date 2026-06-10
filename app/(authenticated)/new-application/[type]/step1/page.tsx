@@ -117,17 +117,6 @@ export default function Step1Page() {
         <Stepper steps={STEPS} currentStep={1} />
       </div>
 
-      {/* Draft warning */}
-      <div className="bg-amber-50 border border-amber-200 rounded-xl px-5 py-4 mb-6 flex items-start gap-3">
-        <AlertTriangle className="w-5 h-5 text-amber-500 flex-shrink-0 mt-0.5" />
-        <div>
-          <p className="text-sm font-semibold text-amber-800">This application is saved as a draft.</p>
-          <p className="text-sm text-amber-700 mt-1">
-            It will be automatically deleted after 24 hours if no action is taken, including all uploaded documents.
-          </p>
-        </div>
-      </div>
-
       {/* Form */}
       <div className="bg-white border border-gray-200 rounded-xl p-6 space-y-6">
           <div>
@@ -253,6 +242,17 @@ export default function Step1Page() {
                   />
                 </div>
               </div>
+
+          {/* Draft warning */}
+          <div className="bg-amber-50 border border-amber-200 rounded-xl px-5 py-4 flex items-start gap-3">
+            <AlertTriangle className="w-5 h-5 text-amber-500 flex-shrink-0 mt-0.5" />
+            <div>
+              <p className="text-sm font-semibold text-amber-800">This application is saved as a draft.</p>
+              <p className="text-sm text-amber-700 mt-1">
+                It will be automatically deleted after 24 hours if no action is taken, including all uploaded documents.
+              </p>
+            </div>
+          </div>
 
           {/* Footer */}
         <div className="flex justify-end pt-2">
