@@ -217,11 +217,11 @@ export default function NotificationsPage() {
                   <div
                     key={n.id}
                     onClick={() => handleSelect(n.id)}
-                    className={`flex items-start gap-3 sm:gap-4 bg-white border border-gray-200 rounded-xl px-4 sm:px-5 py-3 sm:py-4 cursor-pointer transition-all ${
+                    className={`flex items-start gap-3 sm:gap-4 bg-white border border-gray-200 rounded-xl px-3 sm:px-4 py-2.5 sm:py-3 cursor-pointer transition-all ${
                       isSelected ? "border-[#1A3A8F] bg-blue-50/50 shadow-sm" : "hover:border-gray-300"
                     }`}
                   >
-                  <div className={`w-9 h-9 sm:w-11 sm:h-11 rounded-full flex items-center justify-center flex-shrink-0 ${n.application_id && appStatusByAppId.get(n.application_id) === "For Payment" || type.icon === MessageIcon ? "" : type.bg}`}>
+                  <div className={`w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center flex-shrink-0 ${n.application_id && appStatusByAppId.get(n.application_id) === "For Payment" || type.icon === MessageIcon ? "" : type.bg}`}>
                     {n.application_id && appStatusByAppId.get(n.application_id) === "For Payment" ? (
                       <Image src="/warning2.png" alt="Warning" width={60} height={60} className="object-contain" />
                     ) : type.icon === MessageIcon ? (
