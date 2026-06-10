@@ -193,12 +193,12 @@ export default function DashboardPage() {
           <table className="w-full text-[10px] lg:text-[11px]">
             <thead>
               <tr className="border-b border-[#dbdfeb]">
-                <th className="text-left px-2 lg:px-3 py-1 lg:py-1.5 font-semibold text-gray-600 border-r border-[#dbdfeb]">Reference No.</th>
-                <th className="text-left px-2 lg:px-3 py-1 lg:py-1.5 font-semibold text-gray-600 border-r border-[#dbdfeb]">Application Type</th>
-                <th className="text-left px-2 lg:px-3 py-1 lg:py-1.5 font-semibold text-gray-600 border-r border-[#dbdfeb]">Project Name</th>
-                <th className="text-left px-2 lg:px-3 py-1 lg:py-1.5 font-semibold text-gray-600 border-r border-[#dbdfeb]">Status</th>
-                <th className="text-left px-2 lg:px-3 py-1 lg:py-1.5 font-semibold text-gray-600 border-r border-[#dbdfeb]">Last Updated</th>
-                <th className="text-left px-2 lg:px-3 py-1 lg:py-1.5 font-semibold text-gray-600"></th>
+                <th className="text-left px-2 lg:px-3 py-1 lg:py-1.5 font-semibold text-gray-600 text-xs lg:text-sm border-r border-[#dbdfeb]">Reference No.</th>
+                <th className="text-left px-2 lg:px-3 py-1 lg:py-1.5 font-semibold text-gray-600 text-xs lg:text-sm border-r border-[#dbdfeb]">Application Type</th>
+                <th className="text-left px-2 lg:px-3 py-1 lg:py-1.5 font-semibold text-gray-600 text-xs lg:text-sm border-r border-[#dbdfeb]">Project Name</th>
+                <th className="text-left px-2 lg:px-3 py-1 lg:py-1.5 font-semibold text-gray-600 text-xs lg:text-sm border-r border-[#dbdfeb]">Status</th>
+                <th className="text-left px-2 lg:px-3 py-1 lg:py-1.5 font-semibold text-gray-600 text-xs lg:text-sm border-r border-[#dbdfeb]">Last Updated</th>
+                <th className="text-left px-2 lg:px-3 py-1 lg:py-1.5 font-semibold text-gray-600 text-xs lg:text-sm"></th>
               </tr>
             </thead>
             <tbody>
@@ -230,7 +230,7 @@ export default function DashboardPage() {
                     </td>
                     <td className="px-2 lg:px-3 py-1.5 text-gray-700 border-r border-[#dbdfeb]">{app.project_name || "—"}</td>
                     <td className="px-2 lg:px-3 py-1.5 border-r border-[#dbdfeb]">
-                      <div className="scale-90 origin-left">
+                      <div className="scale-75 origin-left">
                         <StatusBadge status={app.status} />
                       </div>
                     </td>

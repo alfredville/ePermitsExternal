@@ -51,7 +51,7 @@ export function Sidebar({ unreadCount = 0 }: { unreadCount?: number }) {
         {NAV.map(({ label, href, icon: Icon, disabled }) => {
           const active = isActive(href);
           const isLink = !disabled;
-          const classes = `flex items-center gap-2.5 lg:gap-3 px-3 py-2.5 lg:py-3 rounded-xl text-sm lg:text-base font-medium transition-colors ${
+           const classes = `flex items-center gap-2.5 lg:gap-3 px-3 py-2.5 lg:py-3 rounded-xl text-xs lg:text-sm font-medium transition-colors ${
             active
               ? "bg-[#EFF6FF] text-[#1A3A8F] font-semibold"
               : isLink
@@ -104,7 +104,7 @@ export function Sidebar({ unreadCount = 0 }: { unreadCount?: number }) {
       <div className="px-4 pb-5 border-t border-gray-100 pt-3">
         <button
           onClick={logout}
-          className="flex items-center gap-2.5 px-3 py-2.5 w-full rounded-xl text-sm lg:text-base font-medium text-gray-600 hover:bg-red-50 hover:text-red-600 transition-colors"
+          className="flex items-center gap-2.5 px-3 py-2.5 w-full rounded-xl text-xs lg:text-sm font-medium text-gray-600 hover:bg-red-50 hover:text-red-600 transition-colors"
         >
           <LogOut className="w-5 h-5 text-gray-400" strokeWidth={1.8} />
           Logout
