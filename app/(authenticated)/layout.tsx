@@ -54,7 +54,7 @@ function NotificationAware({ children }: { children: React.ReactNode }) {
       <Sidebar unreadCount={unreadCount} />
 
       {/* ── TopNav ── */}
-      <header className="fixed top-0 left-0 lg:left-[240px] right-0 h-14 sm:h-16 lg:h-[72px] z-30 bg-white border-b border-gray-200 flex items-center px-4 sm:px-6 lg:px-8 gap-3 sm:gap-4 lg:gap-6">
+      <header className="fixed top-0 left-0 lg:left-[15vw] right-0 h-14 sm:h-16 lg:h-[72px] z-30 bg-white border-b border-gray-200 flex items-center px-4 sm:px-6 lg:px-8 gap-3 sm:gap-4 lg:gap-6">
         {/* Mobile spacer */}
         <div className="lg:hidden w-10 sm:w-12" />
 
@@ -96,8 +96,8 @@ function NotificationAware({ children }: { children: React.ReactNode }) {
       </header>
 
       {/* ── Main content ── */}
-      <main className="lg:pl-[240px] pt-14 sm:pt-16 lg:pt-[72px] min-h-screen">
-        <div className="mx-auto max-w-[1600px]">
+      <main className="lg:pl-[15vw] pt-14 sm:pt-16 lg:pt-[72px] min-h-screen">
+        <div className="mx-auto w-full h-full">
           {children}
         </div>
       </main>

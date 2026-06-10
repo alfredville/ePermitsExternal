@@ -116,7 +116,7 @@ export function Sidebar({ unreadCount = 0 }: { unreadCount?: number }) {
   return (
     <>
       {/* Desktop */}
-      <aside className="hidden lg:flex flex-col fixed top-0 left-0 bottom-0 w-[240px] bg-white border-r border-gray-200 z-40">
+      <aside className="hidden lg:flex flex-col fixed top-0 left-0 bottom-0 w-[15vw] min-w-[200px] max-w-[280px] bg-white border-r border-gray-200 z-40">
         <Inner />
       </aside>
 
