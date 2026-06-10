@@ -30,13 +30,13 @@ export default function ApplicationsPage() {
   const { applications, loading } = useApplications(user?.id);
 
   return (
-    <div className="px-6 py-6">
+    <div className="px-3 sm:px-4 lg:px-6 py-3 sm:py-4 lg:py-6">
 
-      <div className="p-8 lg:p-12">
-        <div className="flex items-start justify-between mb-8">
+      <div className="p-4 sm:p-6 lg:p-8 xl:p-12">
+        <div className="flex flex-col sm:flex-row items-start justify-between gap-3 mb-5 sm:mb-6 lg:mb-8">
           <div>
-            <h2 className="text-2xl font-extrabold text-gray-900">All Applications</h2>
-            <p className="text-gray-500 mt-1.5 text-sm">Track all your permit applications here.</p>
+            <h2 className="text-lg sm:text-xl lg:text-2xl font-extrabold text-gray-900">All Applications</h2>
+            <p className="text-gray-500 mt-1 sm:mt-1.5 text-xs sm:text-sm">Track all your permit applications here.</p>
           </div>
           <Link
             href="/new-application"
@@ -52,12 +52,12 @@ export default function ApplicationsPage() {
             <table className="w-full">
               <thead>
                 <tr className="bg-gray-50 border-b border-gray-100">
-                  <th className="text-left px-8 py-5 text-xs font-semibold text-gray-500 uppercase tracking-wide">Reference No.</th>
-                  <th className="text-left px-6 py-5 text-xs font-semibold text-gray-500 uppercase tracking-wide">Application Type</th>
-                  <th className="text-left px-6 py-5 text-xs font-semibold text-gray-500 uppercase tracking-wide">Project Name</th>
-                  <th className="text-left px-6 py-5 text-xs font-semibold text-gray-500 uppercase tracking-wide">Status</th>
-                  <th className="text-left px-6 py-5 text-xs font-semibold text-gray-500 uppercase tracking-wide">Date Submitted</th>
-                  <th className="text-left px-6 py-5 text-xs font-semibold text-gray-500 uppercase tracking-wide">Actions</th>
+                  <th className="text-left px-3 sm:px-5 lg:px-8 py-3 sm:py-4 lg:py-5 text-[10px] sm:text-xs font-semibold text-gray-500 uppercase tracking-wide">Reference No.</th>
+                  <th className="text-left px-3 sm:px-4 lg:px-6 py-3 sm:py-4 lg:py-5 text-[10px] sm:text-xs font-semibold text-gray-500 uppercase tracking-wide">Application Type</th>
+                  <th className="text-left px-3 sm:px-4 lg:px-6 py-3 sm:py-4 lg:py-5 text-[10px] sm:text-xs font-semibold text-gray-500 uppercase tracking-wide">Project Name</th>
+                  <th className="text-left px-3 sm:px-4 lg:px-6 py-3 sm:py-4 lg:py-5 text-[10px] sm:text-xs font-semibold text-gray-500 uppercase tracking-wide">Status</th>
+                  <th className="text-left px-3 sm:px-4 lg:px-6 py-3 sm:py-4 lg:py-5 text-[10px] sm:text-xs font-semibold text-gray-500 uppercase tracking-wide">Date Submitted</th>
+                  <th className="text-left px-3 sm:px-4 lg:px-6 py-3 sm:py-4 lg:py-5 text-[10px] sm:text-xs font-semibold text-gray-500 uppercase tracking-wide">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-50">
@@ -87,17 +87,17 @@ export default function ApplicationsPage() {
                 ) : (
                   applications.map((app) => (
                     <tr key={app.id} className="hover:bg-gray-50 transition-colors">
-                      <td className="px-8 py-5 text-sm font-mono font-bold text-[#1A3A8F]">
+                      <td className="px-3 sm:px-5 lg:px-8 py-3 sm:py-4 lg:py-5 text-xs sm:text-sm font-mono font-bold text-[#1A3A8F]">
                         {app.reference_no || <span className="text-gray-300 italic font-sans font-normal">Pending</span>}
                       </td>
-                      <td className="px-6 py-5 text-sm text-gray-700">
+                      <td className="px-3 sm:px-4 lg:px-6 py-3 sm:py-4 lg:py-5 text-xs sm:text-sm text-gray-700">
                         {APPLICATION_TYPE_SHORT[app.application_type as ApplicationType] || app.application_type}
                       </td>
-                      <td className="px-6 py-5 text-sm text-gray-700">{app.project_name || "—"}</td>
-                      <td className="px-6 py-5">
+                      <td className="px-3 sm:px-4 lg:px-6 py-3 sm:py-4 lg:py-5 text-xs sm:text-sm text-gray-700">{app.project_name || "—"}</td>
+                      <td className="px-3 sm:px-4 lg:px-6 py-3 sm:py-4 lg:py-5">
                         <StatusBadge status={app.status} />
                       </td>
-                      <td className="px-6 py-5 text-sm text-gray-500">
+                      <td className="px-3 sm:px-4 lg:px-6 py-3 sm:py-4 lg:py-5 text-xs sm:text-sm text-gray-500">
                         {app.date_submitted ? formatDateShort(app.date_submitted) : "—"}
                       </td>
                       <td className="px-6 py-5">

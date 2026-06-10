@@ -63,7 +63,7 @@ const APP_TYPES: AppTypeEntry[] = [
 export default function NewApplicationPage() {
   usePageTitle("NEW APPLICATION");
   return (
-    <div className="px-4 sm:px-6 py-6 max-w-[1600px] mx-auto">
+    <div className="px-3 sm:px-4 lg:px-6 py-3 sm:py-4 lg:py-6 max-w-[1600px] mx-auto">
       <div className="bg-white rounded-2xl border border-gray-200 p-6 sm:p-8 lg:p-10 shadow-sm min-h-[calc(100vh-140px)]">
         
         <div className="mb-8">

@@ -107,7 +107,7 @@ export default function ApplicationDetailPage() {
 
   if (loading) {
     return (
-      <div className="px-6 py-6 space-y-4">
+      <div className="px-3 sm:px-4 lg:px-6 py-3 sm:py-4 lg:py-6 space-y-4">
         {[1, 2, 3].map((i) => <div key={i} className="h-28 bg-white rounded-xl animate-pulse border border-gray-200" />)}
       </div>
     );
@@ -115,7 +115,7 @@ export default function ApplicationDetailPage() {
 
   if (!app) {
     return (
-      <div className="px-6 py-6">
+      <div className="px-3 sm:px-4 lg:px-6 py-3 sm:py-4 lg:py-6">
         <div className="bg-white rounded-xl p-12 text-center border border-gray-200">
           <p className="text-gray-400">Application not found.</p>
         </div>
@@ -124,7 +124,7 @@ export default function ApplicationDetailPage() {
   }
 
   return (
-    <div className="px-6 py-6 space-y-5">
+    <div className="px-3 sm:px-4 lg:px-6 py-3 sm:py-4 lg:py-6 space-y-4 sm:space-y-5">
       {/* Section header */}
       <h2 className="text-xl font-extrabold text-gray-900">My Application</h2>
 
@@ -148,7 +148,7 @@ export default function ApplicationDetailPage() {
       {/* Application Progress */}
       <div>
         <h3 className="text-lg font-extrabold text-gray-900 mb-4">Application Progress</h3>
-        <div className="bg-white border border-gray-200 rounded-xl px-6 py-6">
+        <div className="bg-white border border-gray-200 rounded-xl px-3 sm:px-4 lg:px-6 py-4 sm:py-5 lg:py-6">
           <TrackingStepper steps={trackingSteps} />
         </div>
       </div>

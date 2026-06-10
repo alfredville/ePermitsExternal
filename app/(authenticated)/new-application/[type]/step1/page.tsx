@@ -110,7 +110,7 @@ export default function Step1Page() {
   };
 
   return (
-    <div className="px-6 py-6 w-full">
+    <div className="px-3 sm:px-4 lg:px-6 py-3 sm:py-4 lg:py-6 w-full">
       {/* Stepper */}
       <div className="bg-white border border-gray-200 rounded-xl p-5 mb-6">
         <Stepper steps={STEPS} currentStep={1} />

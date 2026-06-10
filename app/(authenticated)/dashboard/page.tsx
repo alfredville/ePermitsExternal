@@ -265,7 +265,7 @@ export default function DashboardPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 lg:p-6 xl:p-8 bg-black/50 backdrop-blur-sm">
           <div className="bg-white rounded-2xl w-full max-w-6xl max-h-[95vh] overflow-hidden shadow-2xl animate-in fade-in zoom-in-95 duration-200">
             {/* Header */}
-            <div className="flex items-center justify-between px-4 lg:px-6 xl:px-8 py-3 lg:py-4 xl:py-5 border-b border-gray-100">
+            <div className="flex items-center justify-between px-4 sm:px-6 lg:px-8 py-3 sm:py-4 lg:py-5 border-b border-gray-100">
               <h3 className="text-xl font-bold text-gray-900">
                 {viewLoading ? "Loading..." : `Application — ${viewApp?.reference_no || "—"}`}
               </h3>
@@ -275,7 +275,7 @@ export default function DashboardPage() {
             </div>
 
             {/* Body */}
-            <div className="px-4 lg:px-6 xl:px-8 py-4 lg:py-5 xl:py-6 overflow-y-auto max-h-[calc(95vh-80px)] space-y-4 lg:space-y-5 xl:space-y-6">
+            <div className="px-4 sm:px-6 lg:px-8 py-4 sm:py-5 lg:py-6 overflow-y-auto max-h-[calc(95vh-80px)] space-y-4 sm:space-y-5 lg:space-y-6">
               {viewLoading ? (
                 <div className="space-y-4">
                   {[1, 2, 3].map((i) => <div key={i} className="h-28 bg-white rounded-xl animate-pulse border border-gray-200" />)}
@@ -283,7 +283,7 @@ export default function DashboardPage() {
               ) : viewApp ? (
                 <>
                   {/* Info card */}
-                  <div className="bg-white border border-gray-200 rounded-xl px-6 py-5">
+                  <div className="bg-white border border-gray-200 rounded-xl px-4 sm:px-5 lg:px-6 py-4 sm:py-5">
                     <div className="grid grid-cols-2 lg:grid-cols-4 gap-5">
                       {[
                         { label: "Reference Number", value: <span className="font-extrabold text-gray-900">{viewApp.reference_no || "—"}</span> },
@@ -302,7 +302,7 @@ export default function DashboardPage() {
                   {/* Application Progress */}
                   <div>
                     <h3 className="text-lg font-extrabold text-gray-900 mb-4">Application Progress</h3>
-                    <div className="bg-white border border-gray-200 rounded-xl px-6 py-6">
+                    <div className="bg-white border border-gray-200 rounded-xl px-4 sm:px-5 lg:px-6 py-4 sm:py-5 lg:py-6">
                       <TrackingStepper
                         steps={STAGES.map((label, i) => {
                           const idx = getStageIndex(viewApp.status ?? "Draft");
@@ -322,7 +322,7 @@ export default function DashboardPage() {
                   {/* Two-column: Timeline + Actions */}
                   <div className="grid lg:grid-cols-3 gap-5">
                     {/* Timeline */}
-                    <div className="lg:col-span-2 bg-white border border-gray-200 rounded-xl px-6 py-5">
+                    <div className="lg:col-span-2 bg-white border border-gray-200 rounded-xl px-4 sm:px-5 lg:px-6 py-4 sm:py-5">
                       <h3 className="font-extrabold text-gray-900 mb-4">Timeline / Status Updates</h3>
                       {viewTimeline.length === 0 ? (
                         <p className="text-sm text-gray-400">No updates yet.</p>
@@ -353,7 +353,7 @@ export default function DashboardPage() {
                     </div>
 
                     {/* Actions */}
-                    <div className="bg-white border border-gray-200 rounded-xl px-6 py-5">
+                    <div className="bg-white border border-gray-200 rounded-xl px-4 sm:px-5 lg:px-6 py-4 sm:py-5">
                       <h3 className="font-extrabold text-gray-900 mb-4">Actions</h3>
                       <div className="space-y-3">
                         {[
@@ -394,8 +394,8 @@ export default function DashboardPage() {
             </div>
 
             {/* Footer */}
-            <div className="px-4 lg:px-6 xl:px-8 py-3 lg:py-4 xl:py-5 border-t border-gray-100 bg-gray-50 flex justify-end">
-              <button onClick={() => { setViewOpen(false); setShowAppModal(false); setShowDocsModal(false); }} className="px-4 lg:px-6 xl:px-8 py-2 lg:py-2.5 xl:py-3 bg-gray-900 text-white text-sm lg:text-base font-bold rounded-xl hover:bg-gray-800 cursor-pointer">
+            <div className="px-4 sm:px-6 lg:px-8 py-3 sm:py-4 lg:py-5 border-t border-gray-100 bg-gray-50 flex justify-end">
+              <button onClick={() => { setViewOpen(false); setShowAppModal(false); setShowDocsModal(false); }} className="px-4 sm:px-6 lg:px-8 py-2 sm:py-2.5 lg:py-3 bg-gray-900 text-white text-sm sm:text-base font-bold rounded-xl hover:bg-gray-800 cursor-pointer">
                 Close
               </button>
             </div>

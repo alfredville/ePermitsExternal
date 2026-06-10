@@ -125,7 +125,7 @@ export default function Step3Page() {
   };
 
   return (
-    <div className="px-6 py-6 w-full">
+    <div className="px-3 sm:px-4 lg:px-6 py-3 sm:py-4 lg:py-6 w-full">
       {/* Stepper */}
       <div className="bg-white border border-gray-200 rounded-xl p-5 mb-6">
         <Stepper steps={STEPS} currentStep={3} />
@@ -161,9 +161,9 @@ export default function Step3Page() {
             { label: "Principal Address", value: formState.principalAddress || "—" },
             { label: "Date of Application", value: new Date().toLocaleDateString("en-PH", { year: "numeric", month: "long", day: "numeric" }) },
           ].map(({ label, value }) => (
-            <div key={label} className="flex gap-8">
-              <span className="text-sm text-gray-500 w-44 flex-shrink-0">{label}</span>
-              <span className="text-sm font-medium text-gray-800">{value}</span>
+            <div key={label} className="flex flex-col sm:flex-row gap-1 sm:gap-8">
+              <span className="text-xs sm:text-sm text-gray-500 sm:w-44 flex-shrink-0">{label}</span>
+              <span className="text-xs sm:text-sm font-medium text-gray-800">{value}</span>
             </div>
           ))}
         </div>

@@ -37,17 +37,17 @@ const FAQS = [
 export default function HelpPage() {
   usePageTitle("HELP & SUPPORT");
   return (
-    <div className="px-6 py-6 w-full space-y-6">
+    <div className="px-3 sm:px-4 lg:px-6 py-3 sm:py-4 lg:py-6 w-full space-y-4 sm:space-y-5 lg:space-y-6">
         <div>
-          <h2 className="text-2xl font-extrabold text-gray-900">Help & Support</h2>
-          <p className="text-gray-500 mt-2 text-sm">Frequently asked questions and contact information.</p>
+          <h2 className="text-lg sm:text-xl lg:text-2xl font-extrabold text-gray-900">Help & Support</h2>
+          <p className="text-gray-500 mt-1 sm:mt-2 text-xs sm:text-sm">Frequently asked questions and contact information.</p>
         </div>
 
-        <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 xl:grid-cols-3 gap-4 sm:gap-5 lg:gap-6">
           {/* Left Column: FAQs */}
-          <div className="xl:col-span-2 space-y-6">
+          <div className="xl:col-span-2 space-y-4 sm:space-y-5 lg:space-y-6">
             <div className="bg-white rounded-2xl shadow-sm border border-gray-100 divide-y divide-gray-100 overflow-hidden h-fit">
-              <div className="px-8 py-6 bg-gray-50">
+              <div className="px-4 sm:px-6 lg:px-8 py-4 sm:py-5 lg:py-6 bg-gray-50">
                 <h3 className="text-lg font-bold text-gray-900 flex items-center gap-3">
                   <div className="w-10 h-10 bg-blue-50 rounded-xl flex items-center justify-center shadow-sm">
                     <HelpCircle className="w-5 h-5 text-[#1A3A8F]" />
@@ -56,7 +56,7 @@ export default function HelpPage() {
                 </h3>
               </div>
               {FAQS.map((faq, i) => (
-                <details key={i} className="group px-8">
+                <details key={i} className="group px-4 sm:px-6 lg:px-8">
                   <summary className="flex items-center justify-between py-5 cursor-pointer list-none font-semibold text-gray-800 text-sm gap-4">
                     {faq.q}
                     <ChevronDown className="w-5 h-5 text-gray-400 flex-shrink-0 transition-transform group-open:rotate-180" />
@@ -70,9 +70,9 @@ export default function HelpPage() {
           </div>
 
           {/* Right Column: Contact Info */}
-          <div className="xl:col-span-1 space-y-6">
-            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 h-fit">
-              <h3 className="text-lg font-bold text-gray-900 mb-6 flex items-center gap-2">
+          <div className="xl:col-span-1 space-y-4 sm:space-y-5 lg:space-y-6">
+            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 sm:p-6 lg:p-8 h-fit">
+              <h3 className="text-base lg:text-lg font-bold text-gray-900 mb-4 sm:mb-5 lg:mb-6 flex items-center gap-2">
                 Contact Us
               </h3>
               <div className="grid grid-cols-1 gap-5">

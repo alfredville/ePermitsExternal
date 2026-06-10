@@ -158,11 +158,16 @@ export default function Step4Page() {
         });
       }
 
-      await apiFetch(`/application/${formState.applicationId}`, {
+      const appUpdateRes = await apiFetch(`/application/${formState.applicationId}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ status: "Paid", date_submitted: new Date().toISOString() }),
+        body: JSON.stringify({ status: "Ongoing Evaluation" }),
       });
+
+      if (!appUpdateRes.ok) {
+        const errData = await appUpdateRes.json().catch(() => null);
+        throw new Error(errData?.message || "Failed to update application status");
+      }
 
       setUploaded(true);
       setUploadedFileName(file.name);

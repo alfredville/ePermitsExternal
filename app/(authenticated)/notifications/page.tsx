@@ -73,7 +73,7 @@ export default function NotificationsPage() {
 
       if (!app) { setLoadingDetails(false); return; }
 
-      if (app.status === "Draft" || app.status === "Paid") {
+      if (app.status === "Draft" || app.status === "Ongoing Evaluation") {
         try {
           const url = await generateApplicationPdfBlobUrl(app);
           if (!cancelled) setPdfPreviewUrl(url);
@@ -106,7 +106,7 @@ export default function NotificationsPage() {
   }, [selected?.application_id, tab]);
 
   return (
-    <div className="px-6 py-6">
+    <div className="px-3 sm:px-4 lg:px-6 py-3 sm:py-4 lg:py-6">
       {/* Tab bar */}
       <div className="flex border-b border-gray-200 mb-6">
         {TABS.map((t) => (
@@ -159,8 +159,8 @@ export default function NotificationsPage() {
                         <p className="font-bold text-gray-900 text-sm mt-0.5">
                           {n.application_id && appStatusByAppId.get(n.application_id) === "For Payment"
                             ? "Your application has a pending payment and issued an Order of Payment"
-                            : n.application_id && appStatusByAppId.get(n.application_id) === "Paid"
-                            ? "Your application has been paid and received"
+                            : n.application_id && appStatusByAppId.get(n.application_id) === "Ongoing Evaluation"
+                            ? "Your application has been paid and is under evaluation"
                             : n.message || n.title}
                         </p>
                         {(n as any).reference_no && (

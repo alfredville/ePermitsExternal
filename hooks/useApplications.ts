@@ -33,7 +33,8 @@ export function useApplications(userId?: string) {
 
   useEffect(() => {
     fetchApplications();
-    // Realtime subscriptions removed as the REST API does not support them currently.
+    const interval = setInterval(fetchApplications, 30000);
+    return () => clearInterval(interval);
   }, [fetchApplications]);
 
   const stats = {
