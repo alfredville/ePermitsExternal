@@ -169,7 +169,7 @@ export default function DashboardPage() {
   };
 
   return (
-    <div className="px-4 lg:px-6 xl:px-10 py-4 lg:py-6 xl:py-9 h-[calc(100vh-3.5rem)] lg:h-[calc(100vh-4rem)] xl:h-[calc(100vh-90px)] flex flex-col gap-3 lg:gap-3 xl:gap-4">
+    <div className="px-3 sm:px-4 lg:px-6 xl:px-8 py-3 sm:py-4 lg:py-5 h-[calc(100vh-56px)] sm:h-[calc(100vh-64px)] lg:h-[calc(100vh-72px)] flex flex-col gap-2 sm:gap-3 lg:gap-4">
       {/* Stat Cards */}
       <div className="flex-none">
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 lg:gap-2.5 xl:gap-3">
