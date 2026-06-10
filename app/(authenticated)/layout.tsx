@@ -88,7 +88,7 @@ function NotificationAware({ children }: { children: React.ReactNode }) {
               <p className="text-lg font-semibold text-gray-900 leading-tight">
                 {profile?.full_name || "User"}
               </p>
-              <p className="text-base text-gray-400">{profile?.full_name || "Applicant"}</p>
+              <p className="text-base text-gray-400 capitalize">{profile?.role || "Applicant"}</p>
             </div>
             <ChevronDown className="w-6 h-6 text-gray-400 hidden sm:block" />
           </Link>

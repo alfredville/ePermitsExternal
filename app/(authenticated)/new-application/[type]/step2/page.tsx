@@ -185,18 +185,11 @@ export default function Step2Page() {
       setRows((prev) =>
         prev.map((r, i) =>
           i === index
-            ? { ...r, id: requirementId, fileName: file.name, filePath: uploaded.file_path || uploaded.filename || file.name, fileSize: file.size, status: "Compliant", ocrStatus: "processing" as OcrStatus }
+            ? { ...r, id: requirementId, fileName: file.name, filePath: uploaded.file_path || uploaded.filename || file.name, fileSize: file.size, ocrStatus: "processing" as OcrStatus, ocrProgress: 0 }
             : r
         )
       );
       showToast("success", "Uploaded!", `${file.name} uploaded successfully.`);
-
-      // Run OCR in background (non-blocking)
-      setRows((prev) =>
-        prev.map((r, i) =>
-          i === index ? { ...r, ocrStatus: "processing" as OcrStatus, ocrProgress: 0 } : r
-        )
-      );
 
       runOcr(file, (pct) => {
         setRows((prev) =>
@@ -206,20 +199,32 @@ export default function Step2Page() {
         );
       })
         .then(async (ocrResult) => {
-          const extractedText = ocrResult.text;
+          const extractedText = ocrResult.text.trim();
+          const hasText = extractedText.length > 0;
+
           setRows((prev) =>
             prev.map((r, i) =>
-              i === index ? { ...r, ocrStatus: "completed" as OcrStatus, ocrProgress: 100, extractedText } : r
+              i === index
+                ? {
+                    ...r,
+                    status: hasText ? "Compliant" as RequirementStatus : "Incorrect File" as RequirementStatus,
+                    ocrStatus: hasText ? "completed" as OcrStatus : "failed" as OcrStatus,
+                    ocrProgress: hasText ? 100 : undefined,
+                    extractedText,
+                  }
+                : r
             )
           );
 
-          // Send OCR result to backend
           if (requirementId) {
             try {
               await apiFetch(`/requirement/ocr/${requirementId}`, {
                 method: "PUT",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ extracted_text: extractedText, ocr_status: "completed" }),
+                body: JSON.stringify({
+                  extracted_text: extractedText,
+                  ocr_status: hasText ? "completed" : "failed",
+                }),
               });
             } catch {
               // OCR result storage is best-effort
@@ -229,7 +234,7 @@ export default function Step2Page() {
         .catch(() => {
           setRows((prev) =>
             prev.map((r, i) =>
-              i === index ? { ...r, ocrStatus: "failed" as OcrStatus, ocrProgress: undefined } : r
+              i === index ? { ...r, status: "Incorrect File" as RequirementStatus, ocrStatus: "failed" as OcrStatus, ocrProgress: undefined } : r
             )
           );
         });

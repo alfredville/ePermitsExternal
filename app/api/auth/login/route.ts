@@ -77,7 +77,7 @@ export async function POST(req: NextRequest) {
 
     // For the meantime (until JWT is fully supported), set a mock session cookie
     // so that middleware (if any) or frontend can identify the user is logged in
-    res.cookies.set("session", JSON.stringify({ email: emailField, id }), {
+    res.cookies.set("session", JSON.stringify({ email: emailField, id, full_name: fullName }), {
       httpOnly: true,
       secure: true,
       sameSite: "lax",

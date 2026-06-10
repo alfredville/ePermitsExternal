@@ -51,6 +51,21 @@ export async function GET(req: NextRequest) {
       request.end();
     });
 
+    if (typeof data === 'object') {
+      if (data.error || data.message === "Not Found" || !data.id) {
+         return NextResponse.json({
+           id: session.id,
+           email: session.email,
+           full_name: session.full_name || "User",
+           role: "applicant",
+         });
+      }
+      data.id = data.id || session.id;
+      data.email = data.email || session.email;
+      data.full_name = data.full_name || data.fullName || session.full_name || "User";
+      data.role = data.role || "applicant";
+    }
+
     return NextResponse.json(data);
   } catch (err) {
     console.error("[profile] error:", err);

@@ -31,7 +31,8 @@ export function useNotifications(userId?: string) {
 
   useEffect(() => {
     fetchNotifications();
-    // Realtime subscriptions removed as the REST API does not support them currently.
+    const interval = setInterval(fetchNotifications, 30000);
+    return () => clearInterval(interval);
   }, [fetchNotifications]);
 
   const markAsRead = async (id: string) => {
