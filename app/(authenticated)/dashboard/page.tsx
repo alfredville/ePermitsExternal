@@ -25,22 +25,22 @@ const blueFilter = "invert(30%) sepia(87%) saturate(2311%) hue-rotate(208deg) br
 // Icons using the requested PNG files
 const icons = {
   total: (
-    <Image src="/TotalApplications.svg" alt="Total Applications" width={0} height={0} className="w-10 lg:w-12 xl:w-[60px] h-auto object-contain" style={{ filter: blueFilter }} />
+    <Image src="/TotalApplications.svg" alt="Total Applications" width={0} height={0} className="w-8 lg:w-10 xl:w-11 h-auto object-contain" style={{ filter: blueFilter }} />
   ),
   payment: (
-    <Image src="/ForPayment.svg" alt="For Payment" width={0} height={0} className="w-10 lg:w-12 xl:w-[60px] h-auto object-contain" style={{ filter: blueFilter }} />
+    <Image src="/ForPayment.svg" alt="For Payment" width={0} height={0} className="w-8 lg:w-10 xl:w-11 h-auto object-contain" style={{ filter: blueFilter }} />
   ),
   evaluation: (
-    <Image src="/OngoingEvaluation.svg" alt="Ongoing Evaluation" width={0} height={0} className="w-10 lg:w-12 xl:w-[60px] h-auto object-contain" />
+    <Image src="/OngoingEvaluation.svg" alt="Ongoing Evaluation" width={0} height={0} className="w-8 lg:w-10 xl:w-11 h-auto object-contain" />
   ),
   inspection: (
-    <Image src="/OngoingInspection.svg" alt="Ongoing Inspection" width={0} height={0} className="w-10 lg:w-12 xl:w-[60px] h-auto object-contain" style={{ filter: blueFilter }} />
+    <Image src="/OngoingInspection.svg" alt="Ongoing Inspection" width={0} height={0} className="w-8 lg:w-10 xl:w-11 h-auto object-contain" style={{ filter: blueFilter }} />
   ),
   approval: (
-    <Image src="/OngoingApproval.svg" alt="Ongoing Approval" width={0} height={0} className="w-10 lg:w-12 xl:w-[60px] h-auto object-contain" style={{ filter: blueFilter }} />
+    <Image src="/OngoingApproval.svg" alt="Ongoing Approval" width={0} height={0} className="w-8 lg:w-10 xl:w-11 h-auto object-contain" style={{ filter: blueFilter }} />
   ),
   released: (
-    <Image src="/Released.svg" alt="Released" width={0} height={0} className="w-10 lg:w-12 xl:w-[60px] h-auto object-contain" style={{ filter: blueFilter }} />
+    <Image src="/Released.svg" alt="Released" width={0} height={0} className="w-8 lg:w-10 xl:w-11 h-auto object-contain" style={{ filter: blueFilter }} />
   ),
 };
 
@@ -174,10 +174,10 @@ export default function DashboardPage() {
       <div className="flex-none">
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 lg:gap-2.5 xl:gap-3">
         {STAT_CARDS.map(({ key, label, icon }) => (
-          <div key={key} className="bg-white border border-gray-200 rounded-xl py-3 lg:py-3 xl:py-4 px-2 flex flex-col items-center text-center gap-0.5 lg:gap-0.5 xl:gap-1 hover:shadow-md transition-shadow justify-center">
+          <div key={key} className="bg-white border border-gray-200 rounded-xl py-3 lg:py-4 px-2 flex flex-col items-center text-center gap-1 hover:shadow-md transition-shadow justify-center">
             {icon}
-            <p className="text-[11px] lg:text-xs xl:text-s text-gray-500 font-semibold leading-tight">{label}</p>
-            <p className="text-2xl lg:text-3xl xl:text-4xl font-extrabold text-gray-900 leading-none">{(stats as any)[key] ?? 0}</p>
+            <p className="text-[11px] lg:text-xs text-gray-500 font-semibold leading-tight">{label}</p>
+            <p className="text-2xl lg:text-3xl font-extrabold text-gray-900 leading-none">{(stats as any)[key] ?? 0}</p>
           </div>
         ))}
       </div>
@@ -193,12 +193,12 @@ export default function DashboardPage() {
           <table className="w-full text-xs lg:text-sm xl:text-base">
             <thead>
               <tr className="border-b border-[#dbdfeb]">
-                <th className="text-left px-4 lg:px-5 xl:px-8 py-2 lg:py-3 xl:py-4 font-semibold text-gray-600 border-r border-[#dbdfeb] text-sm lg:text-base xl:text-lg">Reference No.</th>
-                <th className="text-left px-3 lg:px-4 xl:px-5 py-2 lg:py-3 xl:py-4 font-semibold text-gray-600 border-r border-[#dbdfeb] text-sm lg:text-base xl:text-lg">Application Type</th>
-                <th className="text-left px-3 lg:px-4 xl:px-5 py-2 lg:py-3 xl:py-4 font-semibold text-gray-600 border-r border-[#dbdfeb] text-sm lg:text-base xl:text-lg">Project Name</th>
-                <th className="text-left px-3 lg:px-4 xl:px-5 py-2 lg:py-3 xl:py-4 font-semibold text-gray-600 border-r border-[#dbdfeb] text-sm lg:text-base xl:text-lg">Status</th>
-                <th className="text-left px-3 lg:px-4 xl:px-5 py-2 lg:py-3 xl:py-4 font-semibold text-gray-600 border-r border-[#dbdfeb] text-sm lg:text-base xl:text-lg">Last Updated</th>
-                <th className="text-left px-3 lg:px-4 xl:px-5 py-2 lg:py-3 xl:py-4 font-semibold text-gray-600 text-sm lg:text-base xl:text-lg"></th>
+                <th className="text-left px-4 lg:px-6 py-2 lg:py-3 font-semibold text-gray-600 border-r border-[#dbdfeb] text-sm">Reference No.</th>
+                <th className="text-left px-3 lg:px-4 py-2 lg:py-3 font-semibold text-gray-600 border-r border-[#dbdfeb] text-sm">Application Type</th>
+                <th className="text-left px-3 lg:px-4 py-2 lg:py-3 font-semibold text-gray-600 border-r border-[#dbdfeb] text-sm">Project Name</th>
+                <th className="text-left px-3 lg:px-4 py-2 lg:py-3 font-semibold text-gray-600 border-r border-[#dbdfeb] text-sm">Status</th>
+                <th className="text-left px-3 lg:px-4 py-2 lg:py-3 font-semibold text-gray-600 border-r border-[#dbdfeb] text-sm">Last Updated</th>
+                <th className="text-left px-3 lg:px-4 py-2 lg:py-3 font-semibold text-gray-600 text-sm"></th>
               </tr>
             </thead>
             <tbody>
@@ -222,16 +222,16 @@ export default function DashboardPage() {
               ) : (
                 displayed.map((app) => (
                   <tr key={app.id} className="border-b border-[#dbdfeb] hover:bg-gray-50 transition-colors">
-                    <td className="px-4 lg:px-5 xl:px-8 py-3 lg:py-4 xl:py-5 font-semibold text-gray-700 border-r border-[#dbdfeb] text-xs lg:text-sm xl:text-base">
+                    <td className="px-4 lg:px-6 py-3 lg:py-4 font-semibold text-gray-700 border-r border-[#dbdfeb] text-xs lg:text-sm">
                       {app.reference_no || "—"}
                     </td>
-                    <td className="px-3 lg:px-4 xl:px-5 py-3 lg:py-4 xl:py-5 text-gray-700 border-r border-[#dbdfeb] text-xs lg:text-sm xl:text-base">
+                    <td className="px-3 lg:px-4 py-3 lg:py-4 text-gray-700 border-r border-[#dbdfeb] text-xs lg:text-sm">
                       {APPLICATION_TYPE_SHORT[app.application_type as ApplicationType] || app.application_type}
                     </td>
-                    <td className="px-3 lg:px-4 xl:px-5 py-3 lg:py-4 xl:py-5 text-gray-700 border-r border-[#dbdfeb] text-xs lg:text-sm xl:text-base">{app.project_name || "—"}</td>
-                    <td className="px-3 lg:px-4 xl:px-5 py-3 lg:py-4 xl:py-5 border-r border-[#dbdfeb]"><StatusBadge status={app.status} /></td>
-                    <td className="px-3 lg:px-4 xl:px-5 py-3 lg:py-4 xl:py-5 text-gray-500 border-r border-[#dbdfeb] text-xs lg:text-sm xl:text-base">{formatDateShort(app.updated_at)}</td>
-                    <td className="px-3 lg:px-4 xl:px-5 py-3 lg:py-4 xl:py-5 text-xs lg:text-sm xl:text-base">
+                    <td className="px-3 lg:px-4 py-3 lg:py-4 text-gray-700 border-r border-[#dbdfeb] text-xs lg:text-sm">{app.project_name || "—"}</td>
+                    <td className="px-3 lg:px-4 py-3 lg:py-4 border-r border-[#dbdfeb]"><StatusBadge status={app.status} /></td>
+                    <td className="px-3 lg:px-4 py-3 lg:py-4 text-gray-500 border-r border-[#dbdfeb] text-xs lg:text-sm">{formatDateShort(app.updated_at)}</td>
+                    <td className="px-3 lg:px-4 py-3 lg:py-4 text-xs lg:text-sm">
                       {app.status === "Draft" ? (
                         <Link href={`/new-application/${APPLICATION_TYPE_SLUGS[app.application_type as ApplicationType]}/step1?edit=${app.id}`} className="text-amber-600 hover:text-amber-700 transition-colors font-semibold">
                           Edit

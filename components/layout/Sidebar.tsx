@@ -116,7 +116,7 @@ export function Sidebar({ unreadCount = 0 }: { unreadCount?: number }) {
   return (
     <>
       {/* Desktop */}
-      <aside className="hidden lg:flex flex-col fixed top-0 left-0 bottom-0 w-[300px] bg-white border-r border-gray-200 z-40">
+      <aside className="hidden lg:flex flex-col fixed top-0 left-0 bottom-0 w-[260px] bg-white border-r border-gray-200 z-40">
         <Inner />
       </aside>
 
@@ -130,7 +130,7 @@ export function Sidebar({ unreadCount = 0 }: { unreadCount?: number }) {
 
       {open && <div className="lg:hidden fixed inset-0 bg-black/40 z-40 top-0" onClick={() => setOpen(false)} />}
 
-      <aside className={`lg:hidden fixed top-0 left-0 bottom-0 w-[300px] bg-white border-r border-gray-200 z-50 transition-transform duration-200 ${open ? "translate-x-0" : "-translate-x-full"}`}>
+      <aside className={`lg:hidden fixed top-0 left-0 bottom-0 w-[280px] bg-white border-r border-gray-200 z-50 transition-transform duration-200 ${open ? "translate-x-0" : "-translate-x-full"}`}>
         <Inner />
       </aside>
     </>

@@ -127,10 +127,10 @@ export default function ePermitsPage() {
           </nav>
         </div>
 
-        <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 py-8 sm:py-10 lg:py-14 flex flex-col lg:flex-row items-center gap-8 sm:gap-12 lg:gap-16 min-h-0 lg:min-h-[520px]">
+        <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 py-6 sm:py-8 lg:py-10 xl:py-12 flex flex-col lg:flex-row items-center gap-6 sm:gap-10 lg:gap-12 min-h-0 lg:min-h-[460px]">
           {/* Left */}
           <div className="flex-1 z-10">
-            <h1 className="text-2xl sm:text-3xl lg:text-4xl xl:text-5xl font-extrabold text-gray-900 leading-[1.1] mb-3 sm:mb-4">
+            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-gray-900 leading-[1.1] mb-3 sm:mb-4">
               Apply for your permits and track your applications online.
             </h1>
             <p className="text-base sm:text-lg font-bold text-[#000000] mb-2 sm:mb-3">
