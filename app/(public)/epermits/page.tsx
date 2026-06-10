@@ -48,10 +48,10 @@ export default function ePermitsPage() {
     <div className="min-h-screen flex flex-col bg-white overflow-x-hidden">
       {/* ── TOP NAV ── */}
       <header className="sticky top-0 z-50 bg-white border-b border-gray-100 shadow-sm">
-        <div className="w-full mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 lg:h-24 flex items-center gap-3 sm:gap-6">
+        <div className="w-full mx-auto px-4 sm:px-6 lg:px-8 h-14 sm:h-16 lg:h-20 flex items-center gap-3 sm:gap-6">
           {/* Logo */}
-          <Link href="/home" id="epermits-nav-logo" className="flex items-center gap-2 sm:gap-4 flex-shrink-0">
-            <div className="w-10 h-10 sm:w-14 sm:h-14 lg:w-16 lg:h-16 relative flex-shrink-0">
+          <Link href="/home" id="epermits-nav-logo" className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
+            <div className="w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12 relative flex-shrink-0">
               <Image
                 src="/dhsud-logo.png"
                 alt="DHSUD Official Logo"
@@ -61,15 +61,15 @@ export default function ePermitsPage() {
               />
             </div>
             <div className="leading-tight hidden sm:block">
-              <p className="text-xs sm:text-sm lg:text-base font-bold text-gray-500 uppercase tracking-wide">
+              <p className="text-[10px] sm:text-xs lg:text-sm font-bold text-gray-500 uppercase tracking-wide">
                 DHSUD
               </p>
-              <p className="text-lg sm:text-xl lg:text-2xl font-extrabold text-[#1A3A8F]">
+              <p className="text-base sm:text-lg lg:text-xl font-extrabold text-[#1A3A8F]">
                 eServices Portal
               </p>
             </div>
-            <div className="w-px h-8 sm:h-10 lg:h-12 bg-gray-200 mx-1 sm:mx-2" />
-            <span className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#2563EB]">
+            <div className="w-px h-6 sm:h-8 lg:h-10 bg-gray-200 mx-1 sm:mx-2" />
+            <span className="text-xl sm:text-2xl lg:text-3xl font-extrabold text-[#2563EB]">
               ePermits
             </span>
           </Link>
@@ -82,28 +82,28 @@ export default function ePermitsPage() {
             <Link
               href="/home"
               id="epermits-nav-home"
-              className="px-6 py-3 text-base text-gray-600 hover:text-[#1A3A8F] transition-colors font-medium"
+              className="px-4 py-2 text-sm text-gray-600 hover:text-[#1A3A8F] transition-colors font-medium"
             >
               Home
             </Link>
             <Link
               href="/epermits#about"
               id="epermits-nav-about"
-              className="px-6 py-3 text-base text-gray-600 hover:text-[#1A3A8F] transition-colors font-medium"
+              className="px-4 py-2 text-sm text-gray-600 hover:text-[#1A3A8F] transition-colors font-medium"
             >
               About ePermits
             </Link>
             <Link
               href="/epermits#requirements"
               id="epermits-nav-requirements"
-              className="px-6 py-3 text-base text-gray-600 hover:text-[#1A3A8F] transition-colors font-medium"
+              className="px-4 py-2 text-sm text-gray-600 hover:text-[#1A3A8F] transition-colors font-medium"
             >
               Requirements
             </Link>
             <Link
               href="/help"
               id="epermits-nav-help"
-              className="px-6 py-3 text-base text-gray-600 hover:text-[#1A3A8F] transition-colors font-medium"
+              className="px-4 py-2 text-sm text-gray-600 hover:text-[#1A3A8F] transition-colors font-medium"
             >
               Help
             </Link>
@@ -127,16 +127,16 @@ export default function ePermitsPage() {
           </nav>
         </div>
 
-        <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 py-6 sm:py-8 lg:py-10 xl:py-12 flex flex-col lg:flex-row items-center gap-6 sm:gap-10 lg:gap-12 min-h-0 lg:min-h-[460px]">
+        <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 py-4 sm:py-6 lg:py-8 flex flex-col lg:flex-row items-center gap-4 sm:gap-6 lg:gap-8 min-h-0 lg:min-h-[380px]">
           {/* Left */}
           <div className="flex-1 z-10">
-            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-gray-900 leading-[1.1] mb-3 sm:mb-4">
+            <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold text-gray-900 leading-[1.1] mb-2 sm:mb-3">
               Apply for your permits and track your applications online.
             </h1>
-            <p className="text-base sm:text-lg font-bold text-[#000000] mb-2 sm:mb-3">
+            <p className="text-sm sm:text-base font-bold text-[#000000] mb-1 sm:mb-2">
               Fast. Transparent. Convenient.
             </p>
-            <p className="text-gray-600 mb-6 sm:mb-8 leading-relaxed text-sm sm:text-base max-w-md">
+            <p className="text-gray-600 mb-4 sm:mb-6 leading-relaxed text-xs sm:text-sm max-w-md">
               ePermits is a service under the DHSUD eServices Portal that allows
               you to apply and track the status of your permit applications online.
             </p>
@@ -144,18 +144,18 @@ export default function ePermitsPage() {
             {/* Buttons Container */}
             <div className="flex flex-col gap-3 mb-3 w-fit max-w-full">
               {/* Row 1: Login + Register */}
-              <div className="flex items-center gap-3 w-full">
+              <div className="flex items-center gap-2 sm:gap-3 w-full">
                 <button
                   onClick={() => setAuthTab("login")}
                   id="epermits-login-btn"
-                  className="flex-1 px-6 sm:px-10 py-3 sm:py-4 text-[#1A3A8F] font-bold border-2 border-[#1A3A8F] rounded-lg hover:bg-[#EFF6FF] transition-all text-sm sm:text-base whitespace-nowrap"
+                  className="flex-1 px-4 sm:px-6 py-2 sm:py-3 text-[#1A3A8F] font-bold border-2 border-[#1A3A8F] rounded-lg hover:bg-[#EFF6FF] transition-all text-xs sm:text-sm whitespace-nowrap"
                 >
                   Login
                 </button>
                 <button
                   onClick={() => setAuthTab("register")}
                   id="epermits-register-btn"
-                  className="flex-1 px-6 sm:px-10 py-3 sm:py-4 bg-[#1A3A8F] text-white font-bold rounded-lg hover:bg-[#0F2461] transition-all shadow-md hover:shadow-lg hover:-translate-y-0.5 text-sm sm:text-base whitespace-nowrap"
+                  className="flex-1 px-4 sm:px-6 py-2 sm:py-3 bg-[#1A3A8F] text-white font-bold rounded-lg hover:bg-[#0F2461] transition-all shadow-md hover:shadow-lg hover:-translate-y-0.5 text-xs sm:text-sm whitespace-nowrap"
                 >
                   Register
                 </button>

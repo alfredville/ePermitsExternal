@@ -88,10 +88,10 @@ function ServicesModal({ onClose }: { onClose: () => void }) {
 
         {/* Header */}
         <div className="px-6 sm:px-8 pt-6 sm:pt-8 pb-2 sm:pb-4 text-center">
-          <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-[#1A3A8F] mb-1 sm:mb-2 leading-tight">
+          <h2 className="text-xl sm:text-2xl md:text-3xl font-extrabold text-[#1A3A8F] mb-1 sm:mb-2 leading-tight">
             Explore DHSUD Digital Services
           </h2>
-          <p className="text-sm sm:text-base md:text-lg text-gray-500 max-w-2xl mx-auto px-2">
+          <p className="text-xs sm:text-sm md:text-base text-gray-500 max-w-2xl mx-auto px-2">
             Choose a service to apply, access information, submit documents, or track requests.
           </p>
         </div>
@@ -104,13 +104,13 @@ function ServicesModal({ onClose }: { onClose: () => void }) {
                 href={svc.href}
                 id={`service-card-${svc.id}`}
                 onClick={onClose}
-                className="border border-gray-200 rounded-2xl p-3 sm:p-4 flex flex-col items-center text-center gap-1 sm:gap-2 hover:border-[#1A3A8F] hover:shadow-lg transition-all duration-200 group w-[calc(50%-0.375rem)] sm:w-[calc(33.333%-0.67rem)] md:w-[calc(25%-0.75rem)] min-w-[140px]"
+                className="border border-gray-200 rounded-2xl p-2 sm:p-3 flex flex-col items-center text-center gap-1 sm:gap-2 hover:border-[#1A3A8F] hover:shadow-lg transition-all duration-200 group w-[calc(50%-0.375rem)] sm:w-[calc(33.333%-0.67rem)] md:w-[calc(25%-0.75rem)] min-w-[130px]"
               >
-                <div className="w-14 h-14 sm:w-16 sm:h-16 md:w-20 md:h-20 flex items-center justify-center mb-1">
+                <div className="w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 flex items-center justify-center mb-1">
                   {svc.icon}
                 </div>
-                <h3 className="font-bold text-[#1A3A8F] text-sm sm:text-base md:text-lg leading-tight">{svc.name}</h3>
-                <p className="text-[11px] sm:text-xs md:text-sm text-gray-500 leading-snug flex-1">{svc.description}</p>
+                <h3 className="font-bold text-[#1A3A8F] text-xs sm:text-sm md:text-base leading-tight">{svc.name}</h3>
+                <p className="text-[10px] sm:text-[11px] md:text-xs text-gray-500 leading-snug flex-1">{svc.description}</p>
               </Link>
             ))}
           </div>
@@ -130,11 +130,11 @@ export default function HomePage() {
 
       {/* ── NAVBAR ── */}
       <header className="sticky top-0 z-40 bg-white border-b border-gray-100 shadow-sm">
-        <div className="w-full mx-auto px-4 lg:px-8 h-[80px] flex items-center gap-4">
+        <div className="w-full mx-auto px-4 lg:px-8 h-[64px] flex items-center gap-4">
 
           {/* Logo */}
-          <Link href="/home" id="nav-logo" className="flex items-center gap-3 flex-shrink-0">
-            <div className="w-14 h-14 relative flex-shrink-0">
+          <Link href="/home" id="nav-logo" className="flex items-center gap-2 flex-shrink-0">
+            <div className="w-10 h-10 relative flex-shrink-0">
               <Image
                 src="/dhsud-logo.png"
                 alt="DHSUD Official Seal"
@@ -143,7 +143,7 @@ export default function HomePage() {
                 priority
               />
             </div>
-            <span className="text-xl font-extrabold text-[#1A3A8F] leading-tight">
+            <span className="text-lg font-extrabold text-[#1A3A8F] leading-tight">
               DHSUD <span className="font-semibold text-gray-600">eServices Portal</span>
             </span>
           </Link>
@@ -153,28 +153,28 @@ export default function HomePage() {
             <Link
               href="/home"
               id="nav-home"
-              className="px-5 py-2.5 text-base font-semibold text-[#1A3A8F] border-b-2 border-[#1A3A8F] transition-colors"
+              className="px-4 py-2 text-sm font-semibold text-[#1A3A8F] border-b-2 border-[#1A3A8F] transition-colors"
             >
               Home
             </Link>
             <button
               id="nav-services"
               onClick={() => setShowServices(true)}
-              className="px-5 py-2.5 text-base font-medium text-gray-600 hover:text-[#1A3A8F] transition-colors border-b-2 border-transparent hover:border-[#1A3A8F]"
+              className="px-4 py-2 text-sm font-medium text-gray-600 hover:text-[#1A3A8F] transition-colors border-b-2 border-transparent hover:border-[#1A3A8F]"
             >
               Services
             </button>
             <Link
               href="#about"
               id="nav-about"
-              className="px-5 py-2.5 text-base font-medium text-gray-600 hover:text-[#1A3A8F] transition-colors border-b-2 border-transparent hover:border-[#1A3A8F]"
+              className="px-4 py-2 text-sm font-medium text-gray-600 hover:text-[#1A3A8F] transition-colors border-b-2 border-transparent hover:border-[#1A3A8F]"
             >
               About
             </Link>
             <Link
               href="/help"
               id="nav-help"
-              className="px-5 py-2.5 text-base font-medium text-gray-600 hover:text-[#1A3A8F] transition-colors border-b-2 border-transparent hover:border-[#1A3A8F]"
+              className="px-4 py-2 text-sm font-medium text-gray-600 hover:text-[#1A3A8F] transition-colors border-b-2 border-transparent hover:border-[#1A3A8F]"
             >
               Help
             </Link>
@@ -206,16 +206,16 @@ export default function HomePage() {
         <div className="relative max-w-[1400px] mx-auto px-3 lg:px-12 h-full flex items-center pt-16 pb-0 min-h-[calc(100vh-72px)]">
           {/* Left — Text content */}
           <div className="flex-1 max-w-xl z-10 pb-20">
-            <h1 className="text-4xl lg:text-5xl xl:text-6xl font-extrabold text-[#0F2461] leading-[1.1] mb-4">
+            <h1 className="text-3xl lg:text-4xl xl:text-5xl font-extrabold text-[#0F2461] leading-[1.1] mb-4">
               Access DHSUD<br />services online
             </h1>
-            <p className="text-lg text-gray-600 mb-10 leading-relaxed max-w-md">
+            <p className="text-base text-gray-600 mb-8 leading-relaxed max-w-md">
               One portal for key DHSUD digital services, applications, tracking, payments, and results.
             </p>
             <button
               id="hero-explore-btn"
               onClick={() => setShowServices(true)}
-              className="inline-flex items-center px-12 py-4 bg-[#3659d9] text-white font-bold rounded-xl hover:bg-[#2a47b5] transition-all shadow-lg hover:shadow-xl hover:-translate-y-0.5 text-3xl"
+              className="inline-flex items-center px-8 py-3 bg-[#3659d9] text-white font-bold rounded-xl hover:bg-[#2a47b5] transition-all shadow-lg hover:shadow-xl hover:-translate-y-0.5 text-xl"
             >
               Explore Services
             </button>
