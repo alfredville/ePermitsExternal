@@ -87,50 +87,32 @@ function ServicesModal({ onClose }: { onClose: () => void }) {
         </button>
 
         {/* Header */}
-        <div className="px-8 pt-6 pb-2 text-center">
-          <h2 className="text-3xl md:text-4xl font-extrabold text-[#1A3A8F] mb-1">
+        <div className="px-6 sm:px-8 pt-6 sm:pt-8 pb-2 sm:pb-4 text-center">
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-[#1A3A8F] mb-1 sm:mb-2 leading-tight">
             Explore DHSUD Digital Services
           </h2>
-          <p className="text-base md:text-lg text-gray-500">
+          <p className="text-sm sm:text-base md:text-lg text-gray-500 max-w-2xl mx-auto px-2">
             Choose a service to apply, access information, submit documents, or track requests.
           </p>
         </div>
 
-        <div className="px-8 pb-6">
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
-            {services.slice(0, 4).map((svc) => (
+        <div className="px-4 sm:px-6 lg:px-8 pb-6 sm:pb-8">
+          <div className="flex flex-wrap justify-center gap-3 sm:gap-4">
+            {services.map((svc) => (
               <Link
                 key={svc.id}
                 href={svc.href}
                 id={`service-card-${svc.id}`}
                 onClick={onClose}
-                className="border border-gray-200 rounded-2xl p-4 flex flex-col items-center text-center gap-2 hover:border-[#1A3A8F] hover:shadow-lg transition-all duration-200 group"
+                className="border border-gray-200 rounded-2xl p-3 sm:p-4 flex flex-col items-center text-center gap-1 sm:gap-2 hover:border-[#1A3A8F] hover:shadow-lg transition-all duration-200 group w-[calc(50%-0.375rem)] sm:w-[calc(33.333%-0.67rem)] md:w-[calc(25%-0.75rem)] min-w-[140px]"
               >
-                <div className="w-20 h-20 flex items-center justify-center mb-1">
+                <div className="w-14 h-14 sm:w-16 sm:h-16 md:w-20 md:h-20 flex items-center justify-center mb-1">
                   {svc.icon}
                 </div>
-                <h3 className="font-bold text-[#1A3A8F] text-lg leading-tight">{svc.name}</h3>
-                <p className="text-sm text-gray-500 leading-snug flex-1">{svc.description}</p>
+                <h3 className="font-bold text-[#1A3A8F] text-sm sm:text-base md:text-lg leading-tight">{svc.name}</h3>
+                <p className="text-[11px] sm:text-xs md:text-sm text-gray-500 leading-snug flex-1">{svc.description}</p>
               </Link>
             ))}
-            {/* Last row centered */}
-            <div className="col-span-full flex justify-center gap-4">
-              {services.slice(4).map((svc) => (
-                <Link
-                  key={svc.id}
-                  href={svc.href}
-                  id={`service-card-${svc.id}`}
-                  onClick={onClose}
-                  className="border border-gray-200 rounded-2xl p-4 flex flex-col items-center text-center gap-2 hover:border-[#1A3A8F] hover:shadow-lg transition-all duration-200 group w-[calc(25%-0.75rem)]"
-                >
-                  <div className="w-20 h-20 flex items-center justify-center mb-1">
-                    {svc.icon}
-                  </div>
-                  <h3 className="font-bold text-[#1A3A8F] text-lg leading-tight">{svc.name}</h3>
-                  <p className="text-sm text-gray-500 leading-snug flex-1">{svc.description}</p>
-                </Link>
-              ))}
-            </div>
           </div>
         </div>
       </div>
