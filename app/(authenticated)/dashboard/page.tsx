@@ -17,8 +17,9 @@ import { APPLICATION_TYPE_SHORT } from "@/lib/constants";
 import type { ApplicationType, Application, ApplicationTimeline } from "@/lib/types";
 import { APPLICATION_TYPE_SLUGS } from "@/lib/constants";
 import { apiFetch, downloadFile } from "@/lib/apiClient";
-import { generateApplicationPdf } from "@/lib/generateApplicationPdf";
+import { generateApplicationPdf, generateApplicationPdfBlobUrl } from "@/lib/generateApplicationPdf";
 import { generateOrderOfPaymentPdf } from "@/lib/generateOrderOfPaymentPdf";
+import PdfPreview from "@/components/ui/PdfPreview";
 
 const blueFilter = "invert(30%) sepia(87%) saturate(2311%) hue-rotate(208deg) brightness(97%) contrast(93%)";
 
@@ -55,6 +56,15 @@ const STAT_CARDS = [
 
 const STAGES = ["Received", "Evaluation", "Inspection", "Approval", "Release"];
 
+const STATUS_KEY_MAP: Record<string, string | null> = {
+  total: null,
+  forPayment: "For Payment",
+  ongoingEvaluation: "Ongoing Evaluation",
+  ongoingInspection: "Ongoing Inspection",
+  ongoingApproval: "Ongoing Approval",
+  released: "Released",
+};
+
 export default function DashboardPage() {
   usePageTitle("CLIENT DASHBOARD");
   const { user } = useAuth();
@@ -77,6 +87,22 @@ export default function DashboardPage() {
   const [downloadingDoc, setDownloadingDoc] = useState<string | null>(null);
   const [downloadingAppForm, setDownloadingAppForm] = useState(false);
   const [downloadingOP, setDownloadingOP] = useState(false);
+
+  // PDF viewer modal state
+  const [pdfViewerUrl, setPdfViewerUrl] = useState<string | null>(null);
+
+  // KPI modal state
+  const [kpiModalOpen, setKpiModalOpen] = useState(false);
+  const [kpiFilterStatus, setKpiFilterStatus] = useState<string | null>(null);
+  const [kpiLabel, setKpiLabel] = useState("");
+
+  const handleKpiClick = (key: string) => {
+    const statusFilter = STATUS_KEY_MAP[key];
+    setKpiFilterStatus(statusFilter);
+    const card = STAT_CARDS.find((c) => c.key === key);
+    setKpiLabel(card?.label || "");
+    setKpiModalOpen(true);
+  };
 
   const handleView = async (app: Application) => {
     setViewOpen(true);
@@ -174,7 +200,7 @@ export default function DashboardPage() {
       <div className="flex-none">
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 lg:gap-2.5 xl:gap-3">
         {STAT_CARDS.map(({ key, label, icon }) => (
-          <div key={key} className="bg-white border border-gray-200 rounded-xl py-4 lg:py-5 px-3 flex flex-col items-center text-center gap-1.5 hover:shadow-md transition-shadow justify-center">
+          <div key={key} onClick={() => key !== "total" && handleKpiClick(key)} className={`bg-white border border-gray-200 rounded-xl py-4 lg:py-5 px-3 flex flex-col items-center text-center gap-1.5 hover:shadow-md transition-shadow justify-center ${key !== "total" ? "cursor-pointer" : ""}`}>
             {icon}
             <p className="text-xs lg:text-sm text-gray-500 font-semibold leading-tight">{label}</p>
             <p className="text-3xl lg:text-4xl font-extrabold text-gray-900 leading-none mt-1">{(stats as any)[key] ?? 0}</p>
@@ -244,6 +270,20 @@ export default function DashboardPage() {
                         <Link href={`/new-application/${APPLICATION_TYPE_SLUGS[app.application_type as ApplicationType]}/step4?edit=${app.id}`} className="text-green-600 hover:text-green-700 transition-colors font-semibold">
                           Pay Now
                         </Link>
+                      ) : app.status === "Ongoing Evaluation" ? (
+                        <button
+                          onClick={async () => {
+                            try {
+                              const url = await generateApplicationPdfBlobUrl(app);
+                              setPdfViewerUrl(url);
+                            } catch (e) {
+                              showToast("error", "Error", "Could not generate the application form.");
+                            }
+                          }}
+                          className="text-[#1A3A8F] hover:text-[#0F2461] transition-colors font-semibold cursor-pointer"
+                        >
+                          View
+                        </button>
                       ) : (
                         <button onClick={() => handleView(app)} className="text-[#1A3A8F] hover:text-[#0F2461] transition-colors font-semibold cursor-pointer">
                           View
@@ -549,6 +589,108 @@ export default function DashboardPage() {
               <button onClick={() => setShowDocsModal(false)} className="px-4 lg:px-6 xl:px-8 py-2 lg:py-2.5 xl:py-3 bg-gray-900 text-white text-sm lg:text-base font-bold rounded-xl hover:bg-gray-800 cursor-pointer">
                 Close
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* PDF Viewer Modal */}
+      {pdfViewerUrl && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 lg:p-6 xl:p-8 bg-black/50 backdrop-blur-sm">
+          <div className="bg-white rounded-2xl w-full max-w-5xl max-h-[95vh] overflow-hidden shadow-2xl animate-in fade-in zoom-in-95 duration-200">
+            <div className="flex items-center justify-between px-4 sm:px-6 lg:px-8 py-3 sm:py-4 lg:py-5 border-b border-gray-100">
+              <h3 className="text-lg font-bold text-gray-900">Application Form</h3>
+              <div className="flex items-center gap-3">
+                <a
+                  href={pdfViewerUrl}
+                  download={`Application_Form.pdf`}
+                  className="text-sm text-[#1A3A8F] hover:underline font-semibold flex items-center gap-1.5"
+                >
+                  <Download className="w-4 h-4" />
+                  Download
+                </a>
+                <button onClick={() => { URL.revokeObjectURL(pdfViewerUrl); setPdfViewerUrl(null); }} className="text-gray-400 hover:text-gray-600 cursor-pointer">
+                  <X className="w-6 h-6" />
+                </button>
+              </div>
+            </div>
+            <div className="p-4 sm:p-6 lg:p-8">
+              <PdfPreview blobUrl={pdfViewerUrl} />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* KPI Modal */}
+      {kpiModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 lg:p-6 xl:p-8 bg-black/50 backdrop-blur-sm">
+          <div className="bg-white rounded-2xl w-full max-w-2xl max-h-[80vh] overflow-hidden shadow-2xl animate-in fade-in zoom-in-95 duration-200">
+            <div className="flex items-center justify-between px-4 sm:px-6 lg:px-8 py-3 sm:py-4 lg:py-5 border-b border-gray-100">
+              <h3 className="text-lg font-bold text-gray-900">{kpiLabel} ({applications.filter((a) => !kpiFilterStatus || a.status === kpiFilterStatus).length})</h3>
+              <button onClick={() => setKpiModalOpen(false)} className="text-gray-400 hover:text-gray-600 cursor-pointer">
+                <X className="w-6 h-6" />
+              </button>
+            </div>
+            <div className="overflow-y-auto max-h-[calc(80vh-80px)]">
+              <table className="w-full text-xs lg:text-sm">
+                <thead>
+                  <tr className="border-b border-gray-200">
+                    <th className="text-left px-4 sm:px-6 lg:px-8 py-3 font-semibold text-gray-600">Reference No.</th>
+                    <th className="text-left px-4 sm:px-6 lg:px-8 py-3 font-semibold text-gray-600">Application Type</th>
+                    <th className="text-right px-4 sm:px-6 lg:px-8 py-3 font-semibold text-gray-600">Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {applications
+                    .filter((a) => !kpiFilterStatus || a.status === kpiFilterStatus)
+                    .length === 0 ? (
+                    <tr>
+                      <td colSpan={3} className="px-4 sm:px-6 lg:px-8 py-10 text-center text-gray-400 text-sm">
+                        No applications found.
+                      </td>
+                    </tr>
+                  ) : (
+                    applications
+                      .filter((a) => !kpiFilterStatus || a.status === kpiFilterStatus)
+                      .map((app) => (
+                        <tr key={app.id} className="border-b border-gray-100 hover:bg-gray-50 transition-colors">
+                          <td className="px-4 sm:px-6 lg:px-8 py-3 font-semibold text-gray-700">{app.reference_no || "—"}</td>
+                          <td className="px-4 sm:px-6 lg:px-8 py-3 text-gray-700">{APPLICATION_TYPE_SHORT[app.application_type as ApplicationType] || app.application_type}</td>
+                          <td className="px-4 sm:px-6 lg:px-8 py-3 text-right">
+                            {app.status === "Draft" ? (
+                              <Link href={`/new-application/${APPLICATION_TYPE_SLUGS[app.application_type as ApplicationType]}/step1?edit=${app.id}`} className="text-amber-600 hover:text-amber-700 font-semibold text-sm">
+                                Edit
+                              </Link>
+                            ) : app.status === "For Payment" ? (
+                              <Link href={`/new-application/${APPLICATION_TYPE_SLUGS[app.application_type as ApplicationType]}/step4?edit=${app.id}`} className="text-green-600 hover:text-green-700 font-semibold text-sm">
+                                Pay Now
+                              </Link>
+                            ) : app.status === "Ongoing Evaluation" ? (
+                              <button
+                                onClick={async () => {
+                                  setKpiModalOpen(false);
+                                  try {
+                                    const url = await generateApplicationPdfBlobUrl(app);
+                                    setPdfViewerUrl(url);
+                                  } catch (e) {
+                                    showToast("error", "Error", "Could not generate the application form.");
+                                  }
+                                }}
+                                className="text-[#1A3A8F] hover:text-[#0F2461] font-semibold text-sm cursor-pointer"
+                              >
+                                View
+                              </button>
+                            ) : (
+                              <button onClick={() => { setKpiModalOpen(false); handleView(app); }} className="text-[#1A3A8F] hover:text-[#0F2461] font-semibold text-sm cursor-pointer">
+                                View
+                              </button>
+                            )}
+                          </td>
+                        </tr>
+                      ))
+                  )}
+                </tbody>
+              </table>
             </div>
           </div>
         </div>

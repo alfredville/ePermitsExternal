@@ -67,7 +67,7 @@ export default function NewApplicationPage() {
       <div className="bg-white rounded-2xl border border-gray-200 p-6 sm:p-8 lg:p-10 shadow-sm min-h-[calc(100vh-140px)]">
         
         <div className="mb-8">
-          <h2 className="text-xl sm:text-2xl font-bold text-[#0F2461]">Select Application Type</h2>
+          <h2 className="text-xl sm:text-xl font-bold text-[#0F2461]">Select Application Type</h2>
           <p className="text-gray-500 mt-1 text-sm sm:text-base">Choose the type of application you want to file. Each type has specific requirements.</p>
         </div>
 
