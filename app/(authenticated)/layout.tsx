@@ -11,18 +11,20 @@ import Image from "next/image";
 import Link from "next/link";
 import { Bell, ChevronDown, User } from "lucide-react";
 
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 
 // Inner layout reads title from context
 function LayoutInner({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
   const router = useRouter();
+  const pathname = usePathname();
+  const isPublicPage = pathname === "/help";
 
   useEffect(() => {
-    if (!loading && !user) {
+    if (!loading && !user && !isPublicPage) {
       router.push("/home");
     }
-  }, [user, loading, router]);
+  }, [user, loading, router, isPublicPage]);
 
   if (loading) {
     return (
@@ -32,7 +34,7 @@ function LayoutInner({ children }: { children: React.ReactNode }) {
     );
   }
 
-  if (!user) return null;
+  if (!user && !isPublicPage) return null;
 
   return (
     <NotificationProvider userId={user?.id}>
