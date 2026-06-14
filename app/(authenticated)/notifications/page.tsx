@@ -40,7 +40,7 @@ export default function NotificationsPage() {
   usePageTitle("NOTIFICATIONS / RESULTS");
   const { user } = useAuth();
   const { applications } = useApplications(user?.id);
-  const { notifications, markAsRead, markAllAsRead } = useNotificationContext();
+  const { notifications, loading, markAsRead, markAllAsRead } = useNotificationContext();
   const appStatusByAppId = new Map(applications.map((a) => [a.id, a.status]));
   const [tab, setTab] = useState<Tab>("Notifications");
 
@@ -130,7 +130,14 @@ export default function NotificationsPage() {
 
       {tab === "Notifications" && (
         <div className="space-y-2 lg:space-y-3">
-          {notifications.length === 0 ? (
+          {loading ? (
+            <div className="flex items-center justify-center py-16">
+              <svg className="w-8 h-8 animate-spin text-gray-300" fill="none" viewBox="0 0 24 24">
+                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+              </svg>
+            </div>
+          ) : notifications.length === 0 ? (
             <div className="bg-white border border-gray-200 rounded-xl px-6 py-12 text-center">
               <Image src="/messagegreen.png" alt="" width={60} height={60} className="mx-auto mb-3 opacity-20" />
               <p className="text-gray-400 text-sm">No notifications yet.</p>
@@ -201,7 +208,14 @@ export default function NotificationsPage() {
       {tab === "Results / Documents" && (
         <div className="grid lg:grid-cols-3 gap-4 lg:gap-5">
           <div className="lg:col-span-2 space-y-2 lg:space-y-3">
-            {notifications.length === 0 ? (
+            {loading ? (
+              <div className="flex items-center justify-center py-16">
+                <svg className="w-8 h-8 animate-spin text-gray-300" fill="none" viewBox="0 0 24 24">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                </svg>
+              </div>
+            ) : notifications.length === 0 ? (
               <div className="bg-white border border-gray-200 rounded-xl px-6 py-12 text-center">
                 <FileCheck className="w-10 h-10 text-gray-200 mx-auto mb-3" />
                 <p className="text-gray-500 font-semibold">No released permits yet.</p>
