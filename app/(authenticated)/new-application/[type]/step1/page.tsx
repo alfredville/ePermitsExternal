@@ -11,7 +11,7 @@ import { Stepper } from "@/components/ui/Stepper";
 import { Button } from "@/components/ui/Button";
 import { Input, Select } from "@/components/ui/Input";
 import { usePageTitle } from "@/context/PageTitleContext";
-import { SLUG_TO_APPLICATION_TYPE, APPLICANT_TYPES, REGIONS, PROJECT_CLASSIFICATIONS } from "@/lib/constants";
+import { SLUG_TO_APPLICATION_TYPE, APPLICANT_TYPES, REGIONS, PROJECT_CLASSIFICATIONS, CLASSIFICATION_MAP } from "@/lib/constants";
 import { apiFetch } from "@/lib/apiClient";
 import { AlertTriangle } from "lucide-react";
 
@@ -33,6 +33,7 @@ export default function Step1Page() {
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const applicationType = SLUG_TO_APPLICATION_TYPE[type as string];
+  const classificationOptions = CLASSIFICATION_MAP[applicationType] ?? PROJECT_CLASSIFICATIONS;
 
   const validate = () => {
     const e: Record<string, string> = {};
@@ -162,7 +163,7 @@ export default function Step1Page() {
                   <Select
                     label="Project Classification"
                     required
-                    options={PROJECT_CLASSIFICATIONS.map((t) => ({ value: t, label: t }))}
+                    options={classificationOptions.map((t) => ({ value: t, label: t }))}
                     value={formState.projectClassification}
                     onChange={(e) => updateForm({ projectClassification: e.target.value })}
                     error={errors.projectClassification}

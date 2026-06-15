@@ -12,7 +12,7 @@ import { useToast } from "@/components/ui/ToastProvider";
 import { Stepper } from "@/components/ui/Stepper";
 import { Button } from "@/components/ui/Button";
 import { usePageTitle } from "@/context/PageTitleContext";
-import { SLUG_TO_APPLICATION_TYPE, REQUIREMENTS_MAP } from "@/lib/constants";
+import { SLUG_TO_APPLICATION_TYPE, REQUIREMENTS_MAP, CLASSIFICATION_REQUIREMENTS_MAP } from "@/lib/constants";
 import type { RequirementStatus, OcrStatus } from "@/lib/types";
 import { apiFetch } from "@/lib/apiClient";
 import { runOcr } from "@/lib/ocr";
@@ -88,7 +88,8 @@ export default function Step2Page() {
 
 
   const applicationType = SLUG_TO_APPLICATION_TYPE[type as string];
-  const requirementNames = REQUIREMENTS_MAP[applicationType] ?? [];
+  const classificationReqs = CLASSIFICATION_REQUIREMENTS_MAP[applicationType]?.[formState.projectClassification];
+  const requirementNames = classificationReqs ?? REQUIREMENTS_MAP[applicationType] ?? [];
 
   const [rows, setRows] = useState<RequirementRow[]>([]);
   const [uploading, setUploading] = useState<number | null>(null);
@@ -100,7 +101,7 @@ export default function Step2Page() {
     if (requirementNames.length > 0) {
       setRows(requirementNames.map((name) => ({ name, status: "Missing", isOptional: isOptionalRequirement(name) })));
     }
-  }, [applicationType]);
+    }, [applicationType, formState.projectClassification]);
 
   // Load existing requirements if we are returning to this step
   useEffect(() => {

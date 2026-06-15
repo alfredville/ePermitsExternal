@@ -1,7 +1,7 @@
 "use client";
 
 import { apiFetch } from "@/lib/apiClient";
-import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from "react";
 import type { Notification } from "@/lib/types";
 
 interface NotificationContextType {
@@ -25,9 +25,11 @@ const NotificationContext = createContext<NotificationContextType>({
 export function NotificationProvider({ userId, children }: { userId?: string; children: React.ReactNode }) {
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [loading, setLoading] = useState(true);
+  const hasLoaded = useRef(false);
 
-  const fetchNotifications = useCallback(async () => {
+  const fetchNotifications = useCallback(async (isBackground = false) => {
     if (!userId) return;
+    if (!isBackground) setLoading(true);
     try {
       const res = await apiFetch("/notification");
       if (res.ok) {
@@ -36,6 +38,7 @@ export function NotificationProvider({ userId, children }: { userId?: string; ch
           new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime()
         );
         setNotifications(sorted);
+        hasLoaded.current = true;
       } else {
         setNotifications([]);
       }
@@ -43,13 +46,13 @@ export function NotificationProvider({ userId, children }: { userId?: string; ch
       console.error("Failed to fetch notifications", e);
       setNotifications([]);
     } finally {
-      setLoading(false);
+      if (!isBackground) setLoading(false);
     }
   }, [userId]);
 
   useEffect(() => {
     fetchNotifications();
-    const interval = setInterval(fetchNotifications, 30000);
+    const interval = setInterval(() => fetchNotifications(true), 10000);
     return () => clearInterval(interval);
   }, [fetchNotifications]);
 
@@ -78,7 +81,7 @@ export function NotificationProvider({ userId, children }: { userId?: string; ch
   const unreadCount = notifications.filter((n) => !n.is_read).length;
 
   return (
-    <NotificationContext.Provider value={{ notifications, loading, unreadCount, markAsRead, markAllAsRead, refetch: fetchNotifications }}>
+    <NotificationContext.Provider value={{ notifications, loading, unreadCount, markAsRead, markAllAsRead, refetch: () => fetchNotifications(false) }}>
       {children}
     </NotificationContext.Provider>
   );

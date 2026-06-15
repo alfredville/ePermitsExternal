@@ -53,6 +53,51 @@ const CRLS_FIELD_MAP: Array<[number, number, number, keyof Application | string]
   [2, 248, 263.3, "contact_number"],
 ];
 
+const CRLS_SUBDIVISION_FIELD_MAP: Array<[number, number, number, keyof Application | string]> = [
+  // Page 1 — header fields
+  [0, 248, 215.3, "project_name"],
+  [0, 248, 233.2, "project_location"],
+  [0, 248, 270.6, "project_classification"],
+  [0, 248, 288.6, "name_of_owner"],
+  [0, 248, 324.5, "name_of_developer"],
+  [0, 248, 360.4, "principal_address"],
+
+  // Page 3 (index 2) — authorized representative section
+  [2, 248, 325.0, "authorized_representative"],
+  [2, 248, 339.0, "email_address"],
+  [2, 248, 352.9, "contact_number"],
+];
+
+const CRLS_CONDOMINIUM_FIELD_MAP: Array<[number, number, number, keyof Application | string]> = [
+  // Page 1 — header fields
+  [0, 248, 205.3, "project_name"],
+  [0, 248, 223.3, "project_location"],
+  [0, 248, 260.7, "project_classification"],
+  [0, 248, 278.7, "name_of_owner"],
+  [0, 248, 314.6, "name_of_developer"],
+  [0, 248, 350.4, "principal_address"],
+
+  // Page 2 (index 1) — authorized representative section
+  [1, 248, 730.8, "authorized_representative"],
+  [1, 248, 746.0, "email_address"],
+  [1, 248, 761.2, "contact_number"],
+];
+
+const CRLS_COLUMBARIUM_FIELD_MAP: Array<[number, number, number, keyof Application | string]> = [
+  // Page 1 — header fields
+  [0, 248, 205.3, "project_name"],
+  [0, 248, 223.3, "project_location"],
+  [0, 248, 260.7, "project_classification"],
+  [0, 248, 278.7, "name_of_owner"],
+  [0, 248, 314.6, "name_of_developer"],
+  [0, 248, 350.4, "principal_address"],
+
+  // Page 3 (index 2) — authorized representative section
+  [2, 248, 64.7, "authorized_representative"],
+  [2, 248, 79.8, "email_address"],
+  [2, 248, 95.1, "contact_number"],
+];
+
 function resolveValue(app: Application, key: keyof Application | string): string {
   // Try to get the direct value first
   if (key in app && app[key as keyof Application] != null) {
@@ -86,7 +131,18 @@ function resolveValue(app: Application, key: keyof Application | string): string
  */
 async function buildApplicationPdfBytes(app: Application): Promise<Uint8Array> {
   const isCRLS = app.application_type === "Certificate of Registration and License to Sell";
-  const templateUrl = isCRLS ? "/CRLSColumbarium.pdf" : "/005_Application_Form.pdf";
+  let templateUrl = "/005_Application_Form.pdf";
+  if (isCRLS) {
+    if (app.project_classification === "Subdivision, Cemetery and/or Memorial Projects") {
+      templateUrl = encodeURI("/Application forms/Application Form for CRLS for Subdivision Projects Cemetery and or Memorial Projects.pdf");
+    } else if (app.project_classification === "Condominium") {
+      templateUrl = encodeURI("/Application forms/Application Form for CRLS for Condominium Projects.pdf");
+    } else if (app.project_classification === "Columbarium") {
+      templateUrl = encodeURI("/Application forms/Application Form for CRLS for Columbarium Projects.pdf");
+    } else {
+      templateUrl = "/CRLSColumbarium.pdf";
+    }
+  }
   const templateBytes = await fetch(templateUrl).then((r) => {
     if (!r.ok) throw new Error(`Could not load PDF template: ${r.status}`);
     return r.arrayBuffer();
@@ -97,7 +153,16 @@ async function buildApplicationPdfBytes(app: Application): Promise<Uint8Array> {
   const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
   const fontSize = 9;
 
-  const activeFieldMap = isCRLS ? CRLS_FIELD_MAP : DEV_FIELD_MAP;
+  let activeFieldMap = isCRLS ? CRLS_FIELD_MAP : DEV_FIELD_MAP;
+  if (isCRLS) {
+    if (app.project_classification === "Subdivision, Cemetery and/or Memorial Projects") {
+      activeFieldMap = CRLS_SUBDIVISION_FIELD_MAP;
+    } else if (app.project_classification === "Condominium") {
+      activeFieldMap = CRLS_CONDOMINIUM_FIELD_MAP;
+    } else if (app.project_classification === "Columbarium") {
+      activeFieldMap = CRLS_COLUMBARIUM_FIELD_MAP;
+    }
+  }
 
   for (const [pageIndex, x, yFromTop, fieldKey] of activeFieldMap) {
     const page = pages[pageIndex];
